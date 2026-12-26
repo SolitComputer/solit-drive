@@ -1,49 +1,3293 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --app-bg: #f8fafc;
+  --app-fg: #0f172a;
+
+  /* ===== SOLIT DESIGN TOKENS (LIGHT) — format "R G B" untuk Tailwind alpha-value ===== */
+  --bg:            248 250 252; /* #f8fafc  background halaman / canvas */
+  --surface:       255 255 255; /* #ffffff  card / container / modal / sidebar */
+  --surface-2:     241 245 249; /* #f1f5f9  panel inset / table header / input bg */
+  --surface-hover: 226 232 240; /* #e2e8f0  hover row / button ghost */
+  --fg:             15  23  42; /* #0f172a  teks utama (Slate-900) */
+  --fg-muted:      100 116 139; /* #64748b  teks sekunder (Slate-500) */
+  --fg-subtle:     148 163 184; /* #94a3b8  teks tersier / placeholder */
+  --border:        226 232 240; /* #e2e8f0  garis pembatas halus */
+  --border-strong: 203 213 225; /* #cbd5e1  garis tegas / card border */
+  --primary:         8 145 178; /* #0891b2  aksen cyan solid light */
+  --primary-hover:  14 116 144; /* #0e7490 */
+  --primary-fg:    255 255 255; /* teks di atas tombol primary */
+  --primary-glow:    8 145 178;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html.dark {
+  --app-bg: #090d16;
+  --app-fg: #f1f5f9;
 
-html {
-  height: 100%;
+  /* ===== SOLIT DESIGN TOKENS (DARK: CYBER OBSIDIAN NAVY & NEON CYAN) ===== */
+  --bg:              9  13  22; /* #090d16  base canvas: deep midnight obsidian navy */
+  --surface:        16  24  39; /* #101827  elevasi level 1: card, sidebar, modal */
+  --surface-2:      26  38  58; /* #1a263a  elevasi level 2: input, table header, inset box */
+  --surface-hover:  34  50  75; /* #22324b  elevasi level 3: hover state row / dropdown */
+  --fg:            241 245 249; /* #f1f5f9  teks utama: high contrast crisp slate */
+  --fg-muted:      148 163 184; /* #94a3b8  teks sekunder: slate-400 */
+  --fg-subtle:     100 116 139; /* #64748b  teks tersier: slate-500 */
+  --border:         30  41  59; /* #1e293b  garis pembatas modern slate-800 */
+  --border-strong:  51  65  85; /* #334155  garis tegas slate-700 */
+  --primary:         6 182 212; /* #06b6d4  aksen electric cyan */
+  --primary-hover:  56 189 248; /* #38bdf8  neon cyan glow hover */
+  --primary-fg:      3  15  24; /* #030f18  teks kontras tinggi di atas cyan */
+  --primary-glow:    6 182 212;
+  color-scheme: dark;
 }
 
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background: var(--app-bg);
+  color: var(--app-fg);
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+/* =========================================================
+   DARK MODE STANDARDIZATION & COMPATIBILITY LAYER (v4)
+   - Mengadaptasi seluruh utility class lama secara seamless
+   - Menghilangkan benturan warna & flat canvas
+   - Preserves custom gradients & dynamic states
+   ========================================================= */
+
+/* 1. Page Shell & Dashboard Root */
+html.dark .bg-gradient-to-br.from-\[\#F5F6FB\] {
+  background-image: linear-gradient(135deg, #070a12 0%, #0d1424 100%) !important;
+  background-color: #070a12 !important;
 }
+
+/* 2. Primary Surfaces: Card, Container, Sidebar, Dialog (Level 1 Elevation) */
+html.dark .bg-white,
+html.dark .bg-\[\#ffffff\],
+html.dark .bg-\[\#fff\],
+html.dark .bg-\[\#FFFFFF\],
+html.dark .bg-\[\#FFF\] {
+  background-color: #101827;
+}
+
+/* Translucent surfaces */
+html.dark .bg-white\/98  { background-color: rgba(16, 24, 39, .98); }
+html.dark .bg-white\/95  { background-color: rgba(16, 24, 39, .95); }
+html.dark .bg-white\/90  { background-color: rgba(16, 24, 39, .90); }
+html.dark .bg-white\/85  { background-color: rgba(16, 24, 39, .85); }
+html.dark .bg-white\/80  { background-color: rgba(16, 24, 39, .80); }
+html.dark .bg-white\/75  { background-color: rgba(16, 24, 39, .75); }
+html.dark .bg-white\/70  { background-color: rgba(16, 24, 39, .70); }
+html.dark .bg-white\/60  { background-color: rgba(16, 24, 39, .60); }
+html.dark .bg-white\/50  { background-color: rgba(16, 24, 39, .50); }
+
+/* 3. Secondary Surfaces: Table Header, Inset Panels, Sub-cards (Level 2 Elevation) */
+html.dark .bg-slate-50,
+html.dark .bg-gray-50,
+html.dark .bg-zinc-50,
+html.dark .bg-neutral-50 {
+  background-color: #151f30;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-gray-100,
+html.dark .bg-zinc-100,
+html.dark .bg-neutral-100 {
+  background-color: #1a263a;
+}
+
+html.dark .bg-slate-200,
+html.dark .bg-gray-200,
+html.dark .bg-zinc-200,
+html.dark .bg-neutral-200 {
+  background-color: #24344d;
+}
+
+html.dark .bg-slate-50\/90,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/60,
+html.dark .bg-gray-50\/70,
+html.dark .bg-gray-50\/60,
+html.dark .bg-slate-100\/70 {
+  background-color: rgba(21, 31, 48, 0.85);
+}
+
+/* Light arbitrary page backgrounds mapped to card/canvas appropriately */
+html.dark .bg-\[\#fafafa\], html.dark .bg-\[\#FAFAFA\],
+html.dark .bg-\[\#f9fafb\], html.dark .bg-\[\#F9FAFB\],
+html.dark .bg-\[\#f8fafc\], html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#f5f6fb\], html.dark .bg-\[\#F5F6FB\],
+html.dark .bg-\[\#f1f5f9\], html.dark .bg-\[\#F1F5F9\],
+html.dark .bg-\[\#f3f4f6\], html.dark .bg-\[\#F3F4F6\] {
+  background-color: #101827;
+}
+
+/* 4. High-Contrast Typography Hierarchy */
+html.dark .text-\[\#1a1a2e\],
+html.dark .text-slate-900,
+html.dark .text-gray-900,
+html.dark .text-zinc-900,
+html.dark .text-neutral-900 {
+  color: #f1f5f9; /* Slate-100 (Primary text) */
+}
+
+html.dark .text-slate-800,
+html.dark .text-gray-800,
+html.dark .text-zinc-800,
+html.dark .text-neutral-800 {
+  color: #e2e8f0; /* Slate-200 */
+}
+
+html.dark .text-slate-700,
+html.dark .text-gray-700,
+html.dark .text-zinc-700,
+html.dark .text-neutral-700 {
+  color: #cbd5e1; /* Slate-300 */
+}
+
+html.dark .text-slate-600,
+html.dark .text-gray-600,
+html.dark .text-zinc-600,
+html.dark .text-neutral-600 {
+  color: #94a3b8; /* Slate-400 (Secondary text) */
+}
+
+html.dark .text-slate-500,
+html.dark .text-gray-500,
+html.dark .text-zinc-500,
+html.dark .text-neutral-500 {
+  color: #64748b; /* Slate-500 (Tertiary text) */
+}
+
+html.dark .text-slate-400,
+html.dark .text-gray-400,
+html.dark .text-zinc-400,
+html.dark .text-neutral-400 {
+  color: #475569; /* Slate-600 */
+}
+
+html.dark .text-slate-300,
+html.dark .text-gray-300,
+html.dark .text-zinc-300,
+html.dark .text-neutral-300 {
+  color: #334155;
+}
+
+/* 5. Borders & Dividers */
+html.dark .border-slate-100,
+html.dark .border-gray-100,
+html.dark .border-zinc-100,
+html.dark .border-neutral-100,
+html.dark .border-slate-50,
+html.dark .border-gray-50 {
+  border-color: #162030;
+}
+
+html.dark .border-slate-200,
+html.dark .border-gray-200,
+html.dark .border-zinc-200,
+html.dark .border-neutral-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-200\/60,
+html.dark .border-slate-100\/90 {
+  border-color: #1e293b;
+}
+
+html.dark .border-slate-300,
+html.dark .border-gray-300,
+html.dark .border-zinc-300,
+html.dark .border-neutral-300 {
+  border-color: #334155;
+}
+
+html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #162030;
+}
+
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e293b;
+}
+
+html.dark .divide-gray-50 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-50 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #162030;
+}
+
+/* 6. Interactive & Hover States */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-zinc-50:hover,
+html.dark .hover\:bg-neutral-50:hover {
+  background-color: #182335;
+}
+
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-gray-100:hover {
+  background-color: #202d42;
+}
+
+html.dark .hover\:bg-white:hover {
+  background-color: #182335;
+}
+
+html.dark .hover\:bg-blue-50\/30:hover,
+html.dark .bg-blue-50\/30 {
+  background-color: rgba(6, 182, 212, 0.08);
+}
+html.dark .bg-blue-50\/50 {
+  background-color: rgba(6, 182, 212, 0.14);
+}
+
+/* 7. Status Badges (Financial, Cashflow & Operational POS) */
+/* Emerald / Green (Debit / Cash In / Lunas / Selesai) */
+html.dark .bg-emerald-50, html.dark .bg-green-50   { background-color: #072517; }
+html.dark .bg-emerald-100, html.dark .bg-green-100 { background-color: #0d3824; }
+html.dark .text-emerald-700, html.dark .text-emerald-600,
+html.dark .text-green-700, html.dark .text-green-600 { color: #34d399; }
+html.dark .border-emerald-200, html.dark .border-emerald-100,
+html.dark .border-green-200, html.dark .border-green-100 { border-color: #134e2f; }
+
+/* Rose / Red (Kredit / Cash Out / Void / Ditolak / Beban) */
+html.dark .bg-red-50, html.dark .bg-rose-50     { background-color: #2d0e17; }
+html.dark .bg-red-100, html.dark .bg-rose-100   { background-color: #451522; }
+html.dark .text-red-700, html.dark .text-red-600,
+html.dark .text-rose-700, html.dark .text-rose-600 { color: #fb7185; }
+html.dark .border-red-200, html.dark .border-red-100,
+html.dark .border-rose-200, html.dark .border-rose-100 { border-color: #5f1525; }
+
+/* Amber / Yellow / Orange (Kasbon / Cicilan / Pending / Audit) */
+html.dark .bg-amber-50, html.dark .bg-yellow-50, html.dark .bg-orange-50 { background-color: #2b1b06; }
+html.dark .bg-amber-100, html.dark .bg-yellow-100, html.dark .bg-orange-100 { background-color: #422a09; }
+html.dark .text-amber-800, html.dark .text-amber-700, html.dark .text-amber-600,
+html.dark .text-yellow-700, html.dark .text-orange-700 { color: #fbbf24; }
+html.dark .border-amber-200, html.dark .border-amber-100,
+html.dark .border-yellow-200, html.dark .border-orange-200 { border-color: #5c390a; }
+
+/* Blue / Sky / Indigo / Cyan (Info / Transfer Bank / Saldo / Metode) */
+html.dark .bg-blue-50, html.dark .bg-sky-50, html.dark .bg-indigo-50, html.dark .bg-cyan-50 { background-color: #0c1e36; }
+html.dark .bg-blue-100, html.dark .bg-sky-100, html.dark .bg-indigo-100, html.dark .bg-cyan-100 { background-color: #142e50; }
+html.dark .text-blue-700, html.dark .text-blue-600,
+html.dark .text-sky-700, html.dark .text-sky-600,
+html.dark .text-indigo-700, html.dark .text-cyan-700, html.dark .text-cyan-600 { color: #60a5fa; }
+html.dark .border-blue-200, html.dark .border-blue-100,
+html.dark .border-sky-200, html.dark .border-indigo-200, html.dark .border-cyan-200 { border-color: #1a3c6c; }
+
+/* Purple / Violet (Special / Solit Coins / Gamification) */
+html.dark .bg-purple-50, html.dark .bg-violet-50, html.dark .bg-fuchsia-50 { background-color: #1d1236; }
+html.dark .bg-purple-100, html.dark .bg-violet-100 { background-color: #2e1c55; }
+html.dark .text-purple-700, html.dark .text-violet-700 { color: #c084fc; }
+html.dark .border-purple-200, html.dark .border-violet-200 { border-color: #442177; }
+
+/* Teal */
+html.dark .bg-teal-50 { background-color: #0a2524; }
+html.dark .bg-teal-100 { background-color: #123d3b; }
+html.dark .text-teal-700 { color: #2dd4bf; }
+html.dark .border-teal-200 { border-color: #164e4b; }
+
+/* 8. Input, Textarea, Select Form Controls */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"]),
+html.dark textarea,
+html.dark select {
+  background-color: #131d2e;
+  color: #f1f5f9;
+  border-color: #22324a;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+html.dark textarea:focus,
+html.dark select:focus {
+  border-color: #06b6d4;
+  outline: none;
+  box-shadow: 0 0 0 1px #06b6d4, 0 0 12px rgba(6, 182, 212, 0.25);
+}
+
+/* 9. Native Browser Controls & Autofill */
+html.dark ::-webkit-scrollbar       { width: 10px; height: 10px; }
+/* !important: kalahkan plugin tailwind-scrollbar (class scrollbar-track dan scrollbar-thumb)
+   yang set warna lewat var(--scrollbar-track) di tabel Data Barang dll → tadinya putih. */
+html.dark ::-webkit-scrollbar-track { background: #090d16 !important; }
+html.dark ::-webkit-scrollbar-thumb { background: #22324a !important; border-radius: 8px; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #2d4160 !important; }
+/* Override variabel plugin tailwind-scrollbar + Firefox scrollbar-color */
+html.dark [class*="scrollbar-track-"],
+html.dark [class*="scrollbar-thumb-"] {
+  --scrollbar-track: #090d16 !important;
+  --scrollbar-thumb: #22324a !important;
+  --scrollbar-thumb-hover: #2d4160 !important;
+  scrollbar-color: #22324a #090d16 !important;
+}
+
+html.dark ::selection   { background: rgba(6, 182, 212, 0.25); color: #f1f5f9; }
+html.dark ::placeholder { color: #64748b; opacity: 1; }
+
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus,
+html.dark textarea:-webkit-autofill,
+html.dark select:-webkit-autofill {
+  -webkit-text-fill-color: #f1f5f9;
+  -webkit-box-shadow: 0 0 0 1000px #131d2e inset;
+  caret-color: #f1f5f9;
+}
+
+/* 10. Ambient Dark Shadows (No white halo effects) */
+html.dark .shadow-sm { box-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+html.dark .shadow,
+html.dark .shadow-md { box-shadow: 0 4px 12px rgba(0, 0, 0, .50); }
+html.dark .shadow-lg { box-shadow: 0 8px 24px rgba(0, 0, 0, .55); }
+html.dark .shadow-xl { box-shadow: 0 16px 40px rgba(0, 0, 0, .65); }
+
+/* Ring defaults */
+html.dark .ring-white { --tw-ring-color: #24344d; }
+html.dark .ring-slate-200, html.dark .ring-gray-200 { --tw-ring-color: #1e293b; }
+
+/* =========================================================
+   DARK MODE v5 — tutup celah opacity-variant yang lolos v4.
+   Penyebab "band" pucat/milky di tabel & panel (amber draft,
+   slate/blue detail). Scoped html.dark → mode terang aman.
+   ========================================================= */
+
+/* Netral (gray/slate) → overlay putih super tipis = lift seragam */
+html.dark .bg-gray-50\/40,
+html.dark .bg-gray-50\/30,
+html.dark .bg-gray-50\/50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/30        { background-color: rgba(255,255,255,.02); }
+html.dark .bg-slate-100\/80       { background-color: rgba(255,255,255,.04); }
+
+/* Amber (draft / pending / penanda) → dark amber, intensitas ikut kelas */
+html.dark .bg-amber-50\/20                 { background-color: rgba(43,27,6,.30); }
+html.dark .bg-amber-50\/30,
+html.dark .bg-amber-50\/40,
+html.dark .hover\:bg-amber-50\/40:hover    { background-color: rgba(43,27,6,.45); }
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/60                 { background-color: rgba(43,27,6,.60); }
+html.dark .bg-amber-50\/70                 { background-color: rgba(43,27,6,.72); }
+html.dark .hover\:bg-amber-100\/40:hover   { background-color: rgba(66,42,9,.50); }
+
+/* Border amber draft (garis atas baris Draft) senada */
+html.dark .border-amber-200\/80,
+html.dark .border-amber-200\/60            { border-color: #5c390a; }
+
+/* Blue (detail terpilih) → dark blue senada badge info */
+html.dark .bg-blue-50\/40                  { background-color: rgba(12,30,54,.55); }
+
+/* =========================================================
+   DARK MODE v6 — tutup sisa celah HOVER yang lolos v4 & v5.
+   Penyebab utama "baris/kotak putih saat di-hover" di tabel
+   (hover:bg-gray-50/60, hover:bg-slate-50/60) + hover badge
+   berwarna skala -100/-50 & shadow-2xl. Scoped html.dark.
+   HANYA menambah warna — tidak mematikan apa pun (aman).
+   ========================================================= */
+
+/* Hover baris tabel pakai opacity (/60,/50,/40) → sorotan gelap halus */
+html.dark .hover\:bg-gray-50\/60:hover,
+html.dark .hover\:bg-slate-50\/60:hover,
+html.dark .hover\:bg-zinc-50\/60:hover,
+html.dark .hover\:bg-gray-50\/50:hover,
+html.dark .hover\:bg-slate-50\/50:hover,
+html.dark .hover\:bg-gray-50\/40:hover,
+html.dark .hover\:bg-slate-50\/40:hover { background-color: #182335 !important; }
+
+/* Hover penuh netral skala -100 dengan opacity */
+html.dark .hover\:bg-slate-100\/60:hover,
+html.dark .hover\:bg-gray-100\/60:hover { background-color: #202d42; }
+
+/* Hover badge/tombol berwarna skala -100 */
+html.dark .hover\:bg-emerald-100:hover, html.dark .hover\:bg-green-100:hover   { background-color: #0d3824; }
+html.dark .hover\:bg-sky-100:hover,     html.dark .hover\:bg-blue-100:hover,
+html.dark .hover\:bg-indigo-100:hover,  html.dark .hover\:bg-cyan-100:hover    { background-color: #142e50; }
+html.dark .hover\:bg-amber-100:hover,   html.dark .hover\:bg-yellow-100:hover,
+html.dark .hover\:bg-orange-100:hover                                          { background-color: #422a09; }
+html.dark .hover\:bg-red-100:hover,     html.dark .hover\:bg-rose-100:hover    { background-color: #451522; }
+html.dark .hover\:bg-purple-100:hover,  html.dark .hover\:bg-violet-100:hover  { background-color: #2e1c55; }
+
+/* Hover badge/tombol berwarna skala -50 */
+html.dark .hover\:bg-emerald-50:hover, html.dark .hover\:bg-green-50:hover { background-color: #072517; }
+html.dark .hover\:bg-sky-50:hover,     html.dark .hover\:bg-blue-50:hover  { background-color: #0c1e36; }
+html.dark .hover\:bg-amber-50:hover                                        { background-color: #2b1b06; }
+html.dark .hover\:bg-red-50:hover,     html.dark .hover\:bg-rose-50:hover  { background-color: #2d0e17; }
+
+/* Shadow modal besar (belum ada di v4) */
+html.dark .shadow-2xl { box-shadow: 0 24px 50px rgba(0,0,0,.7); }
+
+/* =========================================================
+   DARK MODE v6.1 — lengkapi hover netral skala -100 & -200
+   (zinc/neutral/gray/slate) yang belum tercakup section 6.
+   Tombol kecil (Reset, Batal, icon edit) ikut gelap saat hover.
+   ========================================================= */
+html.dark .hover\:bg-zinc-100:hover,
+html.dark .hover\:bg-neutral-100:hover { background-color: #202d42; }
+
+html.dark .hover\:bg-slate-200:hover,
+html.dark .hover\:bg-gray-200:hover,
+html.dark .hover\:bg-zinc-200:hover,
+html.dark .hover\:bg-neutral-200:hover { background-color: #24344d; }
+
+/* =========================================================
+   DARK MODE v6.2 — teks badge skala -800/-900 (kadang dipakai
+   di badge berwarna) biar tidak gelap-di-atas-gelap. Mirror
+   dari mapping -700. Aman: hanya melembutkan teks di dark.
+   ========================================================= */
+html.dark .text-emerald-800, html.dark .text-green-800    { color: #34d399; }
+html.dark .text-red-800,     html.dark .text-rose-800     { color: #fb7185; }
+html.dark .text-amber-900,   html.dark .text-yellow-800,
+html.dark .text-orange-800                                { color: #fbbf24; }
+html.dark .text-blue-800,    html.dark .text-sky-800,
+html.dark .text-indigo-800,  html.dark .text-cyan-800     { color: #60a5fa; }
+html.dark .text-purple-800,  html.dark .text-violet-800   { color: #c084fc; }
+html.dark .text-teal-800                                  { color: #2dd4bf; }
+
+/* =========================================================
+   DARK MODE v6.3 — group-hover (kolom STICKY tabel) yang belum
+   tercakup. Penyebab "kotak putih" di kolom Nama Barang saat
+   hover baris: group-hover beda selector dari hover biasa, jadi
+   lolos dari semua layer di atas. Disamakan dgn warna hover baris.
+   ========================================================= */
+html.dark .group:hover .group-hover\:bg-zinc-100,
+html.dark .group:hover .group-hover\:bg-gray-100,
+html.dark .group:hover .group-hover\:bg-slate-100,
+html.dark .group:hover .group-hover\:bg-neutral-100 { background-color: #202d42; }
+
+html.dark .group:hover .group-hover\:bg-zinc-50,
+html.dark .group:hover .group-hover\:bg-gray-50,
+html.dark .group:hover .group-hover\:bg-slate-50,
+html.dark .group:hover .group-hover\:bg-neutral-50 { background-color: #182335; }
+
+html.dark .group:hover .group-hover\:bg-zinc-200,
+html.dark .group:hover .group-hover\:bg-gray-200,
+html.dark .group:hover .group-hover\:bg-slate-200 { background-color: #24344d; }
+
+/* =========================================================
+   DARK MODE v6.4 — shell halaman TERANG → canvas gelap, plus
+   judul warna hex brand gelap & gradient-clip gelap → terang.
+   Penyebab "judul halaman ilang/samar" (Minus Siap Jual, Barang
+   Terjual, Riwayat Transaksi, Pindai Barcode, dll). Shell di-scope
+   .min-h-screen biar card tidak ikut kena. Aman.
+   ========================================================= */
+
+/* a) Canvas halaman terang → gelap */
+html.dark .bg-\[\#F7F7F8\], html.dark .bg-\[\#f7f7f8\] { background-color:#070a12 !important; }
+html.dark .min-h-screen.bg-gradient-to-b.from-\[\#F7F7F8\],
+html.dark .min-h-screen.bg-gradient-to-br.from-\[\#F7F7F8\] {
+  background-image:linear-gradient(to bottom,#070a12 0%,#0d1424 100%) !important;
+}
+html.dark .min-h-screen.bg-gradient-to-br.from-gray-50,
+html.dark .min-h-screen.bg-gradient-to-b.from-gray-50 {
+  background-image:linear-gradient(135deg,#070a12 0%,#0d1424 100%) !important;
+}
+
+/* b) Judul warna hex brand gelap → terang */
+html.dark .text-\[\#0f0c29\], html.dark .text-\[\#1a1545\], html.dark .text-\[\#150f38\] { color:#f1f5f9; }
+html.dark .text-indigo-600 { color:#818cf8; }
+
+/* c) Judul gradient-clip gelap → solid terang */
+html.dark .bg-clip-text.text-transparent.from-gray-800,
+html.dark .bg-clip-text.text-transparent.from-gray-900,
+html.dark .bg-clip-text.text-transparent.from-\[\#1a1545\],
+html.dark .bg-clip-text.text-transparent.from-\[\#0f0c29\] {
+  -webkit-text-fill-color:#f1f5f9 !important; color:#f1f5f9 !important;
+}
+
+/* =========================================================
+   DARK MODE v6.5 — remap VARIABEL GRADIENT Tailwind (--tw-gradient-*)
+   untuk stop warna TERANG → gelap. Ini yang bikin kartu statistik /
+   banner gradient (from-zinc-100 to-zinc-200/50, from-blue-50 to-
+   blue-100/50, dll) nyala putih di Siap Dikirim/Sedang Diantar/
+   Riwayat Pengantaran. Remap var → semua arah gradient ikut, aman
+   (brand gradient gelap from-[#1a1545]/zinc-800 TIDAK tersentuh).
+   ========================================================= */
+
+/* ---- from-* (stop awal) terang → gelap ---- */
+html.dark .from-zinc-100, html.dark .from-gray-100, html.dark .from-slate-100 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/70 { --tw-gradient-from: #141c2b var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50, html.dark .from-gray-50, html.dark .from-zinc-50 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50, html.dark .from-sky-50, html.dark .from-indigo-50, html.dark .from-cyan-50 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/90 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50, html.dark .from-green-50 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50, html.dark .from-rose-50 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50, html.dark .from-orange-50, html.dark .from-yellow-50 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+
+/* ---- via-* (stop tengah) terang → gelap ---- */
+html.dark .via-indigo-100\/80 { --tw-gradient-via: #142e50 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-\[\#f7f8fa\] { --tw-gradient-via: #0b1019 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+
+/* ---- to-* (stop akhir) terang → gelap, termasuk varian opacity ---- */
+html.dark .to-white { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-zinc-200\/50, html.dark .to-zinc-200\/70, html.dark .to-gray-200\/50, html.dark .to-slate-200\/50 { --tw-gradient-to: #24344d var(--tw-gradient-to-position) !important; }
+html.dark .to-gray-100\/50, html.dark .to-zinc-100\/50, html.dark .to-slate-100\/50 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/50, html.dark .to-sky-100\/50, html.dark .to-indigo-100\/50 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/50, html.dark .to-green-100\/50 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/50, html.dark .to-red-100\/70, html.dark .to-rose-100\/50 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/50, html.dark .to-orange-100\/50, html.dark .to-yellow-100\/50 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-purple-100\/90, html.dark .to-violet-100\/90 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-\[\#f7f8fa\], html.dark .to-\[\#F7F8FA\] { --tw-gradient-to: #0b1019 var(--tw-gradient-to-position) !important; }
+
+/* ---- Shell terang tambahan ---- */
+html.dark .bg-\[\#F7F7F8\]\/95, html.dark .bg-\[\#f7f7f8\]\/95 { background-color: rgba(7,10,18,.95) !important; }
+html.dark .min-h-screen.bg-gradient-to-b.from-slate-100\/70 { background-image: linear-gradient(to bottom, #070a12 0%, #0d1424 100%) !important; }
+
+/* =========================================================
+   DARK MODE v6.5b — lengkapi gradient stop warna yang belum
+   di v6.5 (violet/purple/pink/teal/fuchsia) + varian opacity
+   tambahan. Fix kartu "DIKIRIM" (from-violet-50) di Selesai
+   Disiapkan dan kartu warna sejenis.
+   ========================================================= */
+html.dark .from-violet-50, html.dark .from-purple-50, html.dark .from-fuchsia-50 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-purple-100, html.dark .from-violet-100 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50, html.dark .from-rose-100 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100, html.dark .from-cyan-100 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-indigo-100 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+
+html.dark .to-violet-100\/50, html.dark .to-purple-100\/50, html.dark .to-fuchsia-100\/50 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-200\/50, html.dark .to-purple-200\/50 { --tw-gradient-to: #3a2d55 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/50, html.dark .to-rose-100\/70 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/50, html.dark .to-cyan-100\/50 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+
+/* varian opacity lain (jaga-jaga, netral & warna) */
+html.dark .to-zinc-200\/30, html.dark .to-zinc-200\/40, html.dark .to-zinc-200\/60, html.dark .to-gray-200\/40 { --tw-gradient-to: #24344d var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/40, html.dark .to-green-100\/40 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/40, html.dark .to-sky-100\/40 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/40, html.dark .to-orange-100\/40 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+
+/* =========================================================
+   DARK MODE v6.6 — lengkapi gradient stop warna -50/-100 yang
+   belum ter-remap. Dipakai kartu Daftar Hadir (Pagi/Siang/Sore)
+   & ikon bulat section. Tanpa ini: from-* sudah gelap tapi
+   via-* dan to-* tetap terang → kartu belang (gelap atas, terang
+   bawah, paling kelihatan di kolom "Masuk Sore").
+   ========================================================= */
+
+/* via-* (stop tengah, varian /60) terang → gelap */
+html.dark .via-orange-50\/60 { --tw-gradient-via: #2b1b06 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-blue-50\/60   { --tw-gradient-via: #0c1e36 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-violet-50\/60 { --tw-gradient-via: #1d1236 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-teal-50\/60   { --tw-gradient-via: #0a2524 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+
+/* to-* (stop akhir, -50 solid) terang → gelap */
+html.dark .to-yellow-50 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-cyan-50   { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-purple-50 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-green-50  { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-orange-50 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+
+/* from-* (stop awal, -100 untuk ikon bulat section) terang → gelap */
+html.dark .from-amber-100   { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-sky-100     { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+/* =========================================================
+   DARK MODE v6.7 — metric clip-text PERAK (podium rank-2 di
+   halaman Pelanggaran) terlalu redup di dark. Mirror pola v6.4:
+   clip-text gradient gelap dibuat solid terang. Scoped ke kombo
+   3 class biar hanya metric rank-2 yang kena. Light mode aman.
+   ========================================================= */
+html.dark .bg-clip-text.text-transparent.from-slate-500 {
+  -webkit-text-fill-color: #cbd5e1 !important; color: #cbd5e1 !important;
+}
+
+/* =========================================================
+   DARK MODE v6.8 — ambient glow halaman (from-indigo-100 opacity
+   60 + via-indigo-50 opacity 10, fade ke transparent) di Patch
+   Notes dll. Varian opacity ini belum ter-remap, jadi muncul PITA
+   TERANG di atas halaman saat dark. Dibuat jadi glow indigo gelap
+   yang halus biar nyatu sama canvas.
+   ========================================================= */
+html.dark .from-indigo-100\/60 { --tw-gradient-from: rgba(20,46,80,0.5) var(--tw-gradient-from-position) !important; }
+html.dark .via-indigo-50\/10 { --tw-gradient-via: rgba(20,46,80,0.12) var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+
+/* =========================================================
+   DARK MODE v6.9 — zebra stripe baris genap pada tabel (varian
+   even/odd). Dipakai SopMarkdown (tabel SOP Kendaraan) dengan
+   even:bg-gray-50 opacity 50. Varian even/odd itu selector
+   berbeda dari bg-gray-50 biasa, jadi lolos layer di atas dan
+   muncul baris terang di dark. Dibuat overlay putih super tipis.
+   ========================================================= */
+html.dark .even\:bg-gray-50\/50:nth-child(even),
+html.dark .even\:bg-slate-50\/50:nth-child(even),
+html.dark .even\:bg-gray-50:nth-child(even),
+html.dark .even\:bg-slate-50:nth-child(even),
+html.dark .odd\:bg-gray-50\/50:nth-child(odd),
+html.dark .odd\:bg-slate-50\/50:nth-child(odd) { background-color: rgba(255,255,255,0.03) !important; }
+
+/* =========================================================
+   DARK MODE v7.0 — group-hover BERWARNA skala -100/-50 yang
+   belum tercakup v6.3 (v6.3 cuma netral zinc/gray/slate). Dipakai
+   blok PIC di Management Seller (group-hover:bg-violet-100). Tanpa
+   ini, baris/blok kelip jadi pastel terang saat di-hover di dark.
+   ========================================================= */
+html.dark .group:hover .group-hover\:bg-violet-100,
+html.dark .group:hover .group-hover\:bg-purple-100 { background-color: #2e1c55; }
+html.dark .group:hover .group-hover\:bg-violet-50,
+html.dark .group:hover .group-hover\:bg-purple-50 { background-color: #1d1236; }
+html.dark .group:hover .group-hover\:bg-blue-100,
+html.dark .group:hover .group-hover\:bg-indigo-100,
+html.dark .group:hover .group-hover\:bg-sky-100 { background-color: #142e50; }
+html.dark .group:hover .group-hover\:bg-emerald-100,
+html.dark .group:hover .group-hover\:bg-green-100 { background-color: #0d3824; }
+html.dark .group:hover .group-hover\:bg-amber-100 { background-color: #422a09; }
+html.dark .group:hover .group-hover\:bg-rose-100,
+html.dark .group:hover .group-hover\:bg-red-100 { background-color: #451522; }
+
+/* =========================================================
+   DARK MODE v7.1 — focus:bg-white pada input/select/textarea.
+   Banyak field pakai class focus:bg-white (mis. filter di Semua
+   Misi). Variant focus ini lolos dari remap bg-white biasa, jadi
+   kotak input KELIP PUTIH saat di-klik/fokus di dark. Disamakan
+   dengan warna field dark.
+   ========================================================= */
+html.dark .focus\:bg-white:focus { background-color: #131d2e; }
+html.dark .focus\:bg-slate-50:focus,
+html.dark .focus\:bg-gray-50:focus { background-color: #151f30; }
+
+/* =========================================================
+   DARK MODE v7.2 — judul clip-text navy from-[#1a1a2e]/[#16213e]
+   (mis. judul "Daftar Hadir") belum masuk handler clip-text v6.4,
+   jadi teksnya navy gelap di atas canvas gelap = nyaris ILANG.
+   Plus bg-gray-300 (avatar chip "Belum Tercatat") belum ter-remap.
+   ========================================================= */
+html.dark .bg-clip-text.text-transparent.from-\[\#1a1a2e\],
+html.dark .bg-clip-text.text-transparent.from-\[\#16213e\] {
+  -webkit-text-fill-color: #f1f5f9 !important; color: #f1f5f9 !important;
+}
+html.dark .text-\[\#16213e\] { color: #f1f5f9; }
+
+/* skala -300 netral (avatar bulat, divider tebal) terang → gelap */
+html.dark .bg-gray-300, html.dark .bg-slate-300,
+html.dark .bg-zinc-300, html.dark .bg-neutral-300 { background-color: #334155; }
+
+/* =========================================================
+   DARK MODE v7.3 — gradient stop PUTIH & varian opacity yang
+   belum ter-remap: from-white (kartu stat Management Seller
+   from-white to-violet-50 opacity 50), from-slate-50 opacity 80
+   (kartu ProfileView from-slate-50/80 to-white), plus to-violet
+   opacity 50 & from-violet opacity 60. Tanpa ini kartunya tetap
+   terang di dark walau pakai to-white yang sudah gelap.
+   ========================================================= */
+
+/* from-white → gelap (setara to-white) */
+html.dark .from-white { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+
+/* from-*-50 varian opacity /80 terang → gelap */
+html.dark .from-slate-50\/80, html.dark .from-gray-50\/80, html.dark .from-zinc-50\/80 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+
+/* from-violet-50 varian /60,/50 (header dropdown dll) */
+html.dark .from-violet-50\/60, html.dark .from-violet-50\/50,
+html.dark .from-purple-50\/60, html.dark .from-purple-50\/50 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+
+/* to-violet/purple-50 varian /50,/60 terang → gelap */
+html.dark .to-violet-50\/50, html.dark .to-violet-50\/60,
+html.dark .to-purple-50\/50, html.dark .to-fuchsia-50\/50 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+
+/* =========================================================
+   DARK MODE v8.0 — SAFETY NET gradient stop menyeluruh. Remap
+   from-/via-/to- untuk SEMUA keluarga warna (shade -50 & -100,
+   plus white) ke nilai gelap senada layer di atas. Tujuannya:
+   kartu/banner gradient di halaman MANAPUN otomatis gelap tanpa
+   harus nambal satu-satu. Hanya menambah (selector yang sudah
+   ada di v4-v7.3 dilewati) → nol konflik, light mode aman.
+   ========================================================= */
+/* ---- from-* ---- */
+html.dark .from-neutral-50 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-neutral-100 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-green-100 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-orange-100,
+html.dark .from-yellow-100 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-fuchsia-100 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+/* ---- to-* ---- */
+html.dark .to-slate-50,
+html.dark .to-gray-50,
+html.dark .to-zinc-50,
+html.dark .to-neutral-50 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100,
+html.dark .to-gray-100,
+html.dark .to-zinc-100,
+html.dark .to-neutral-100 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50,
+html.dark .to-sky-50,
+html.dark .to-indigo-50 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100,
+html.dark .to-sky-100,
+html.dark .to-indigo-100,
+html.dark .to-cyan-100 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100,
+html.dark .to-green-100 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50,
+html.dark .to-rose-50 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100,
+html.dark .to-rose-100 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100,
+html.dark .to-orange-100,
+html.dark .to-yellow-100 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50,
+html.dark .to-fuchsia-50 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100,
+html.dark .to-purple-100,
+html.dark .to-fuchsia-100 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50,
+html.dark .to-pink-100 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+/* ---- via-* ---- */
+html.dark .via-slate-50,
+html.dark .via-gray-50,
+html.dark .via-zinc-50,
+html.dark .via-neutral-50 { --tw-gradient-via: #151f30 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-slate-100,
+html.dark .via-gray-100,
+html.dark .via-zinc-100,
+html.dark .via-neutral-100 { --tw-gradient-via: #1a263a var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-blue-50,
+html.dark .via-sky-50,
+html.dark .via-indigo-50,
+html.dark .via-cyan-50 { --tw-gradient-via: #0c1e36 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-blue-100,
+html.dark .via-sky-100,
+html.dark .via-indigo-100,
+html.dark .via-cyan-100 { --tw-gradient-via: #142e50 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-emerald-50,
+html.dark .via-green-50 { --tw-gradient-via: #072517 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-emerald-100,
+html.dark .via-green-100 { --tw-gradient-via: #0d3824 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-red-50,
+html.dark .via-rose-50 { --tw-gradient-via: #2d0e17 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-red-100,
+html.dark .via-rose-100 { --tw-gradient-via: #451522 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-amber-50,
+html.dark .via-orange-50,
+html.dark .via-yellow-50 { --tw-gradient-via: #2b1b06 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-amber-100,
+html.dark .via-orange-100,
+html.dark .via-yellow-100 { --tw-gradient-via: #422a09 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-violet-50,
+html.dark .via-purple-50,
+html.dark .via-fuchsia-50 { --tw-gradient-via: #1d1236 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-violet-100,
+html.dark .via-purple-100,
+html.dark .via-fuchsia-100 { --tw-gradient-via: #2e1c55 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-pink-50,
+html.dark .via-pink-100 { --tw-gradient-via: #3a1c2c var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-teal-50 { --tw-gradient-via: #0a2524 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-teal-100 { --tw-gradient-via: #123d3b var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html.dark .via-white { --tw-gradient-via: #101827 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+
+/* ============================================================================
+   v8.1 PROSE DARK — Tailwind Typography (.prose) di mode gelap.
+   SopMarkdown (isi SOP), preview MarkdownEditor, dan konten markdown lain
+   memakai .prose. Warna prose datang dari variabel --tw-prose-* sendiri,
+   jadi LOLOS dari remap .text-gray-900 dll. Tanpa blok ini: heading dan teks
+   tebal (hitam) tak terlihat, body jadi abu samar. Semua dipetakan ke palet
+   gelap konsisten (slate). Satu blok, berlaku untuk SEMUA halaman ber-prose.
+   ========================================================================== */
+html.dark .prose {
+  --tw-prose-body: #cbd5e1;            /* slate-300  — teks isi */
+  --tw-prose-headings: #f1f5f9;        /* slate-100  — judul */
+  --tw-prose-lead: #94a3b8;            /* slate-400 */
+  --tw-prose-links: #60a5fa;           /* blue-400   — link kebaca di gelap */
+  --tw-prose-bold: #f1f5f9;            /* slate-100  — label tebal terang */
+  --tw-prose-counters: #94a3b8;        /* slate-400  — nomor list */
+  --tw-prose-bullets: #64748b;         /* slate-500  — bullet dot */
+  --tw-prose-hr: #334155;              /* slate-700  — garis pemisah */
+  --tw-prose-quotes: #e2e8f0;          /* slate-200 */
+  --tw-prose-quote-borders: #334155;   /* slate-700 */
+  --tw-prose-captions: #94a3b8;        /* slate-400 */
+  --tw-prose-code: #f1f5f9;            /* slate-100  — inline code */
+  --tw-prose-pre-code: #e2e8f0;        /* slate-200 */
+  --tw-prose-pre-bg: #0b1220;          /* panel code gelap */
+  --tw-prose-th-borders: #334155;      /* slate-700  — border header tabel */
+  --tw-prose-td-borders: #24344d;      /* border sel tabel */
+}
+
+/* ============================================================================
+   v8.2 SOP MARKDOWN DARK — SopMarkdown pakai arbitrary-variant ([&_strong] dll),
+   bukan .text-gray-900 biasa, jadi LOLOS dari remap teks utama. Tanpa blok ini:
+   heading (h1-h3) dan teks tebal (strong) gelap-di-atas-gelap = hilang. Pola sama
+   dipakai MarkdownMessage, jadi perbaikan ini sekalian berlaku di sana.
+   ========================================================================== */
+html.dark .\[\&_strong\]\:text-gray-900 strong { color: #f1f5f9 !important; }  /* bold → slate-100 */
+html.dark .\[\&_h1\]\:text-gray-900 h1 { color: #f1f5f9 !important; }  /* heading h1 */
+html.dark .\[\&_h2\]\:text-gray-900 h2 { color: #f1f5f9 !important; }  /* heading h2 */
+html.dark .\[\&_h3\]\:text-gray-900 h3 { color: #f1f5f9 !important; }  /* heading h3 */
+html.dark .\[\&_hr\]\:border-gray-200 hr { border-color: #1e293b !important; }  /* garis pemisah */
+html.dark .\[\&_code\]\:bg-gray-100 code { background-color: #1a263a !important; }  /* bg inline code */
+html.dark .\[\&_code\]\:text-violet-700 code { color: #c084fc !important; }  /* teks inline code */
+html.dark .\[\&_blockquote\]\:text-gray-600 blockquote { color: #94a3b8 !important; }  /* teks kutipan */
+html.dark .\[\&_blockquote\]\:border-violet-300 blockquote { border-color: #7c3aed !important; }  /* garis kutipan */
+html.dark .\[\&_a\]\:text-violet-600 a { color: #c084fc !important; }  /* link */
+
+/* ============================================================================
+   v8.3 BENTO CARD DARK — kartu "Tentang" & "Status Kontrak Kerja" (ProfileView)
+   pakai bg-gradient-to-br from-slate-50/80 to-white. Remap gradient-stop kadang
+   tak konsisten antar build, jadi di dark mode kita matikan gradient dan pakai
+   warna solid → dijamin gelap. Hanya kena elemen yang punya KEDUA class ini.
+   ========================================================================== */
+html.dark .from-slate-50\/80.to-white,
+html.dark .from-gray-50\/80.to-white,
+html.dark .from-zinc-50\/80.to-white {
+  background-image: none !important;
+  background-color: #151f30 !important;
+}
+
+/* ============================================================================
+   v8.4 CALENDAR CELL DARK — Absensi kalender (grid-cols-7). Sel & track garis
+   progress pakai opacity-variant gray yang lolos dari remap base:
+   bg-gray-50/80 (sel berisi data), bg-gray-100/80 + hover (hover sel kosong),
+   bg-gray-200/70 & /60 (track garis progress), border-gray-200/60 (border sel).
+   Dipetakan ke translucent putih tipis — konsisten dgn bg-gray-50/50 (.02).
+   ========================================================================== */
+html.dark .bg-gray-50\/80            { background-color: rgba(255,255,255,.035); }
+html.dark .bg-gray-100\/80,
+html.dark .hover\:bg-gray-100\/80:hover { background-color: rgba(255,255,255,.055); }
+html.dark .bg-gray-200\/70,
+html.dark .bg-gray-200\/60,
+html.dark .bg-gray-200\/50           { background-color: rgba(255,255,255,.10); }
+html.dark .border-gray-200\/60       { border-color: #1e293b; }
+
+/* ============================================================================
+   v8.5 TABLE HEADER SKY DARK — tabel Dana Pensiun (dan sejenis) pakai header
+   bg-sky-200 (Nama + bulan) & bg-sky-300 (Total) yang belum ketutup → biru
+   terang. Plus hover baris (hover:bg-sky-50/40) & hover kolom nama
+   (group-hover:bg-sky-50). Dipetakan ke biru gelap senada (sky-50=#0c1e36,
+   sky-100=#142e50), header dibuat 1-2 step lebih terang biar tetap jadi header.
+   ========================================================================== */
+html.dark .bg-blue-200, html.dark .bg-sky-200,
+html.dark .bg-indigo-200, html.dark .bg-cyan-200 { background-color: #1b3a5c !important; }
+html.dark .bg-blue-300, html.dark .bg-sky-300,
+html.dark .bg-indigo-300, html.dark .bg-cyan-300 { background-color: #22496f !important; }
+html.dark .hover\:bg-sky-50\/40:hover,
+html.dark .hover\:bg-blue-50\/40:hover { background-color: rgba(20,46,80,.35) !important; }
+html.dark .group:hover .group-hover\:bg-sky-50,
+html.dark .group:hover .group-hover\:bg-blue-50 { background-color: #0c1e36 !important; }
+
+/* ============================================================================
+   v8.6 COLORED COLUMN BAND DARK — tabel Kasbon & Cicilan (dan sejenis) punya
+   kolom bertint opacity-variant: bg-emerald-50/40 (Total Kasbon/Cicilan),
+   bg-red-50/40 (Sisa), bg-indigo-50/40 (Total Sisa). Belum ketutup → tampak
+   band abu terang. Dipetakan ke tint gelap senada (alpha .55), konsisten dgn
+   bg-blue-50/40 yang sudah ada.
+   ========================================================================== */
+html.dark .bg-emerald-50\/40,
+html.dark .bg-green-50\/40      { background-color: rgba(7,37,23,.55); }
+html.dark .bg-red-50\/40,
+html.dark .bg-rose-50\/40       { background-color: rgba(45,14,23,.55); }
+html.dark .bg-indigo-50\/40     { background-color: rgba(12,30,54,.55); }
+html.dark .bg-violet-50\/40     { background-color: rgba(29,18,54,.55); }
+
+/* ============================================================================
+   v8.7 MANAGEMENT USER DARK — tombol aksi (ActionBtn) nerapin background hex
+   terang via inline style (bg="#eff6ff" dll) → globals normal tak bisa jangkau.
+   Dengan menambah className "action-btn" di komponen, rule !important di sini
+   mengalahkan inline style HANYA di dark mode. Warna ikon (color) dibiarkan,
+   jadi tombol tetap dibedakan lewat warna ikonnya. Light mode tak tersentuh.
+   ========================================================================== */
+html.dark .action-btn        { background-color: rgba(255,255,255,.06) !important; }
+html.dark .action-btn:hover  { background-color: rgba(255,255,255,.12) !important; }
+/* hover baris kartu user + border stat card (opacity-variant) */
+html.dark .hover\:bg-slate-50\/70:hover { background-color: rgba(255,255,255,.04) !important; }
+html.dark .hover\:bg-slate-50\/80:hover { background-color: rgba(255,255,255,.05) !important; }
+html.dark .border-white\/70             { border-color: rgba(255,255,255,.08) !important; }
+
+/* ============================================================================
+   v8.8 DATA SERVICES — sisa opacity-variant yang lolos: from-slate-50/40 &
+   to-indigo-50/30 (gradient bg halaman service), hover:bg-gray-50/50.
+   bg-[#1a1a2e]/[#2d2d4a] sengaja dibiarkan (navy aksen, memang gelap).
+   ========================================================================== */
+html.dark .from-slate-50\/40 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .to-indigo-50\/30  { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .hover\:bg-gray-50\/50:hover { background-color: rgba(255,255,255,.02) !important; }
+
+/* ============================================================================
+   v8.9 LEADERBOARD — highlight baris Juara (from-amber-50/80 to-transparent,
+   hover:from-amber-50) & skeleton loading (from-slate-200). Sisanya sudah
+   ketutup. bg-blue-500/70 (bar skor) sengaja dibiarkan (aksen terang).
+   ========================================================================== */
+html.dark .from-amber-50\/80,
+html.dark .hover\:from-amber-50:hover { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-200,
+html.dark .from-gray-200,
+html.dark .from-zinc-200 { --tw-gradient-from: #24344d var(--tw-gradient-from-position) !important; }
+
+/* ============================================================================
+   v9.0 PROFILE LAGU FAVORIT — kartu "Pilih Lagu Favorit" pakai gradient 3-stop
+   from-emerald-50/60 via-slate-50 to-indigo-50/50. Tengah (via) sudah gelap,
+   tapi dua UJUNG belum → kartu belang terang. Gelapkan kedua ujungnya.
+   ========================================================================== */
+html.dark .from-emerald-50\/60,
+html.dark .from-green-50\/60   { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .to-indigo-50\/50,
+html.dark .to-blue-50\/50      { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+
+/* ============================================================================
+   v9.1 GAJI SUB-HEADER — tabel Rekap Gaji pakai arbitrary-variant
+   [&>th]:bg-gray-50 di baris sub-header (Gaji Pokok, T.Istri, dll). Class ini
+   beda nama dari .bg-gray-50 jadi lolos remap → sel sub-header tetap terang.
+   Disamakan ke #151f30 (nilai .bg-gray-50 dark) biar senada header.
+   ========================================================================== */
+html.dark .\[\&\>th\]\:bg-gray-50 > th { background-color: #151f30 !important; }
+
+/* ============================================================================
+   v9.2 MISSIONS TABLE HEADER — AdminAllMissionsWorkspace header tabel desktop
+   pakai bg-slate-50/80 yang belum ketutup. Samakan ke #151f30 (bg-slate-50 dark).
+   ========================================================================== */
+html.dark .bg-slate-50\/80 { background-color: #151f30 !important; }
+
+/* ============================================================================
+   v9.3 LENCANA — sisa opacity-variant orange: bg-orange-50/60 (baris juara-3
+   tabel lencana) & to-orange-50/60 (ujung banner "bulan berjalan"). Sisanya
+   (podium from-amber/slate/orange-50 to-white, bg-amber-50) sudah ketutup.
+   ========================================================================== */
+html.dark .bg-orange-50\/60 { background-color: rgba(43,27,6,.6) !important; }
+html.dark .to-orange-50\/60 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+
+/* ============================================================================
+   v9.4 MEGA SAFETY NET — remap SEMUA opacity-variant bg-/from-/to- (warna
+   apapun, shade -50/-100 + white, opacity /30-/90) ke nilai gelap senada.
+   Men-deduplicate dari rule yang sudah ada (nol konflik). Nutup kebocoran
+   'putih di dark mode' untuk SEMUA halaman class-based, sekarang & nanti.
+   Catatan: komponen inline-style (style={{...}}) tetap perlu konversi manual.
+   ========================================================================== */
+html.dark .bg-zinc-50\/30,
+html.dark .bg-neutral-50\/30 { background-color: #151f30 !important; }
+html.dark .bg-zinc-50\/40,
+html.dark .bg-neutral-50\/40 { background-color: #151f30 !important; }
+html.dark .bg-zinc-50\/50,
+html.dark .bg-neutral-50\/50 { background-color: #151f30 !important; }
+html.dark .bg-neutral-50\/60 { background-color: #151f30 !important; }
+html.dark .bg-zinc-50\/70,
+html.dark .bg-neutral-50\/70 { background-color: #151f30 !important; }
+html.dark .bg-zinc-50\/80,
+html.dark .bg-neutral-50\/80 { background-color: #151f30 !important; }
+html.dark .bg-gray-50\/90,
+html.dark .bg-zinc-50\/90,
+html.dark .bg-neutral-50\/90 { background-color: #151f30 !important; }
+html.dark .bg-slate-100\/30,
+html.dark .bg-gray-100\/30,
+html.dark .bg-zinc-100\/30,
+html.dark .bg-neutral-100\/30 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/40,
+html.dark .bg-gray-100\/40,
+html.dark .bg-zinc-100\/40,
+html.dark .bg-neutral-100\/40 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/50,
+html.dark .bg-gray-100\/50,
+html.dark .bg-zinc-100\/50,
+html.dark .bg-neutral-100\/50 { background-color: #1a263a !important; }
+html.dark .bg-zinc-100\/60,
+html.dark .bg-neutral-100\/60 { background-color: #1a263a !important; }
+html.dark .bg-gray-100\/70,
+html.dark .bg-zinc-100\/70,
+html.dark .bg-neutral-100\/70 { background-color: #1a263a !important; }
+html.dark .bg-zinc-100\/80,
+html.dark .bg-neutral-100\/80 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/90,
+html.dark .bg-gray-100\/90,
+html.dark .bg-zinc-100\/90,
+html.dark .bg-neutral-100\/90 { background-color: #1a263a !important; }
+html.dark .bg-sky-50\/30,
+html.dark .bg-indigo-50\/30,
+html.dark .bg-cyan-50\/30 { background-color: #0c1e36 !important; }
+html.dark .bg-cyan-50\/40 { background-color: #0c1e36 !important; }
+html.dark .bg-sky-50\/50,
+html.dark .bg-indigo-50\/50,
+html.dark .bg-cyan-50\/50 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/60,
+html.dark .bg-sky-50\/60,
+html.dark .bg-indigo-50\/60,
+html.dark .bg-cyan-50\/60 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/70,
+html.dark .bg-sky-50\/70,
+html.dark .bg-indigo-50\/70,
+html.dark .bg-cyan-50\/70 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/80,
+html.dark .bg-sky-50\/80,
+html.dark .bg-indigo-50\/80,
+html.dark .bg-cyan-50\/80 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/90,
+html.dark .bg-sky-50\/90,
+html.dark .bg-indigo-50\/90,
+html.dark .bg-cyan-50\/90 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-100\/30,
+html.dark .bg-sky-100\/30,
+html.dark .bg-indigo-100\/30,
+html.dark .bg-cyan-100\/30 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/40,
+html.dark .bg-sky-100\/40,
+html.dark .bg-indigo-100\/40,
+html.dark .bg-cyan-100\/40 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/50,
+html.dark .bg-sky-100\/50,
+html.dark .bg-indigo-100\/50,
+html.dark .bg-cyan-100\/50 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/60,
+html.dark .bg-sky-100\/60,
+html.dark .bg-indigo-100\/60,
+html.dark .bg-cyan-100\/60 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/70,
+html.dark .bg-sky-100\/70,
+html.dark .bg-indigo-100\/70,
+html.dark .bg-cyan-100\/70 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/80,
+html.dark .bg-sky-100\/80,
+html.dark .bg-indigo-100\/80,
+html.dark .bg-cyan-100\/80 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/90,
+html.dark .bg-sky-100\/90,
+html.dark .bg-indigo-100\/90,
+html.dark .bg-cyan-100\/90 { background-color: #142e50 !important; }
+html.dark .bg-emerald-50\/30,
+html.dark .bg-green-50\/30 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/50,
+html.dark .bg-green-50\/50 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/60,
+html.dark .bg-green-50\/60 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/70,
+html.dark .bg-green-50\/70 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/80,
+html.dark .bg-green-50\/80 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/90,
+html.dark .bg-green-50\/90 { background-color: #072517 !important; }
+html.dark .bg-emerald-100\/30,
+html.dark .bg-green-100\/30 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/40,
+html.dark .bg-green-100\/40 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/50,
+html.dark .bg-green-100\/50 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/60,
+html.dark .bg-green-100\/60 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/70,
+html.dark .bg-green-100\/70 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/80,
+html.dark .bg-green-100\/80 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/90,
+html.dark .bg-green-100\/90 { background-color: #0d3824 !important; }
+html.dark .bg-teal-50\/30 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/40 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/50 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/60 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/70 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/80 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/90 { background-color: #0a2524 !important; }
+html.dark .bg-teal-100\/30 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/40 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/50 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/60 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/70 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/80 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/90 { background-color: #123d3b !important; }
+html.dark .bg-red-50\/30,
+html.dark .bg-rose-50\/30 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/50,
+html.dark .bg-rose-50\/50 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/60,
+html.dark .bg-rose-50\/60 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/70,
+html.dark .bg-rose-50\/70 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/80,
+html.dark .bg-rose-50\/80 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/90,
+html.dark .bg-rose-50\/90 { background-color: #2d0e17 !important; }
+html.dark .bg-red-100\/30,
+html.dark .bg-rose-100\/30 { background-color: #451522 !important; }
+html.dark .bg-red-100\/40,
+html.dark .bg-rose-100\/40 { background-color: #451522 !important; }
+html.dark .bg-red-100\/50,
+html.dark .bg-rose-100\/50 { background-color: #451522 !important; }
+html.dark .bg-red-100\/60,
+html.dark .bg-rose-100\/60 { background-color: #451522 !important; }
+html.dark .bg-red-100\/70,
+html.dark .bg-rose-100\/70 { background-color: #451522 !important; }
+html.dark .bg-red-100\/80,
+html.dark .bg-rose-100\/80 { background-color: #451522 !important; }
+html.dark .bg-red-100\/90,
+html.dark .bg-rose-100\/90 { background-color: #451522 !important; }
+html.dark .bg-orange-50\/30,
+html.dark .bg-yellow-50\/30 { background-color: #2b1b06 !important; }
+html.dark .bg-orange-50\/40,
+html.dark .bg-yellow-50\/40 { background-color: #2b1b06 !important; }
+html.dark .bg-orange-50\/50,
+html.dark .bg-yellow-50\/50 { background-color: #2b1b06 !important; }
+html.dark .bg-yellow-50\/60 { background-color: #2b1b06 !important; }
+html.dark .bg-orange-50\/70,
+html.dark .bg-yellow-50\/70 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/80,
+html.dark .bg-orange-50\/80,
+html.dark .bg-yellow-50\/80 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/90,
+html.dark .bg-orange-50\/90,
+html.dark .bg-yellow-50\/90 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-100\/30,
+html.dark .bg-orange-100\/30,
+html.dark .bg-yellow-100\/30 { background-color: #422a09 !important; }
+html.dark .bg-orange-100\/40,
+html.dark .bg-yellow-100\/40 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/50,
+html.dark .bg-orange-100\/50,
+html.dark .bg-yellow-100\/50 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/60,
+html.dark .bg-orange-100\/60,
+html.dark .bg-yellow-100\/60 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/70,
+html.dark .bg-orange-100\/70,
+html.dark .bg-yellow-100\/70 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/80,
+html.dark .bg-orange-100\/80,
+html.dark .bg-yellow-100\/80 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/90,
+html.dark .bg-orange-100\/90,
+html.dark .bg-yellow-100\/90 { background-color: #422a09 !important; }
+html.dark .bg-violet-50\/30,
+html.dark .bg-purple-50\/30,
+html.dark .bg-fuchsia-50\/30 { background-color: #1d1236 !important; }
+html.dark .bg-purple-50\/40,
+html.dark .bg-fuchsia-50\/40 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/50,
+html.dark .bg-purple-50\/50,
+html.dark .bg-fuchsia-50\/50 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/60,
+html.dark .bg-purple-50\/60,
+html.dark .bg-fuchsia-50\/60 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/70,
+html.dark .bg-purple-50\/70,
+html.dark .bg-fuchsia-50\/70 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/80,
+html.dark .bg-purple-50\/80,
+html.dark .bg-fuchsia-50\/80 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/90,
+html.dark .bg-purple-50\/90,
+html.dark .bg-fuchsia-50\/90 { background-color: #1d1236 !important; }
+html.dark .bg-violet-100\/30,
+html.dark .bg-purple-100\/30,
+html.dark .bg-fuchsia-100\/30 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/40,
+html.dark .bg-purple-100\/40,
+html.dark .bg-fuchsia-100\/40 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/50,
+html.dark .bg-purple-100\/50,
+html.dark .bg-fuchsia-100\/50 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/60,
+html.dark .bg-purple-100\/60,
+html.dark .bg-fuchsia-100\/60 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/70,
+html.dark .bg-purple-100\/70,
+html.dark .bg-fuchsia-100\/70 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/80,
+html.dark .bg-purple-100\/80,
+html.dark .bg-fuchsia-100\/80 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/90,
+html.dark .bg-purple-100\/90,
+html.dark .bg-fuchsia-100\/90 { background-color: #2e1c55 !important; }
+html.dark .bg-pink-50\/30 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/40 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/50 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/60 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/70 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/80 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/90 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-100\/30 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/40 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/50 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/60 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/70 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/80 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/90 { background-color: #4a2436 !important; }
+html.dark .from-slate-50\/30,
+html.dark .from-gray-50\/30,
+html.dark .from-zinc-50\/30,
+html.dark .from-neutral-50\/30 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-gray-50\/40,
+html.dark .from-zinc-50\/40,
+html.dark .from-neutral-50\/40 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/50,
+html.dark .from-gray-50\/50,
+html.dark .from-zinc-50\/50,
+html.dark .from-neutral-50\/50 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/60,
+html.dark .from-gray-50\/60,
+html.dark .from-zinc-50\/60,
+html.dark .from-neutral-50\/60 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/70,
+html.dark .from-gray-50\/70,
+html.dark .from-zinc-50\/70,
+html.dark .from-neutral-50\/70 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-neutral-50\/80 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/90,
+html.dark .from-gray-50\/90,
+html.dark .from-zinc-50\/90,
+html.dark .from-neutral-50\/90 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/30,
+html.dark .from-gray-100\/30,
+html.dark .from-zinc-100\/30,
+html.dark .from-neutral-100\/30 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/40,
+html.dark .from-gray-100\/40,
+html.dark .from-zinc-100\/40,
+html.dark .from-neutral-100\/40 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/50,
+html.dark .from-gray-100\/50,
+html.dark .from-zinc-100\/50,
+html.dark .from-neutral-100\/50 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/60,
+html.dark .from-gray-100\/60,
+html.dark .from-zinc-100\/60,
+html.dark .from-neutral-100\/60 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-gray-100\/70,
+html.dark .from-zinc-100\/70,
+html.dark .from-neutral-100\/70 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/80,
+html.dark .from-gray-100\/80,
+html.dark .from-zinc-100\/80,
+html.dark .from-neutral-100\/80 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/90,
+html.dark .from-gray-100\/90,
+html.dark .from-zinc-100\/90,
+html.dark .from-neutral-100\/90 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/30,
+html.dark .from-sky-50\/30,
+html.dark .from-indigo-50\/30,
+html.dark .from-cyan-50\/30 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/40,
+html.dark .from-sky-50\/40,
+html.dark .from-indigo-50\/40,
+html.dark .from-cyan-50\/40 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/50,
+html.dark .from-sky-50\/50,
+html.dark .from-indigo-50\/50,
+html.dark .from-cyan-50\/50 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/60,
+html.dark .from-sky-50\/60,
+html.dark .from-indigo-50\/60,
+html.dark .from-cyan-50\/60 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/70,
+html.dark .from-sky-50\/70,
+html.dark .from-indigo-50\/70,
+html.dark .from-cyan-50\/70 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/80,
+html.dark .from-sky-50\/80,
+html.dark .from-indigo-50\/80,
+html.dark .from-cyan-50\/80 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/90,
+html.dark .from-sky-50\/90,
+html.dark .from-indigo-50\/90,
+html.dark .from-cyan-50\/90 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/30,
+html.dark .from-sky-100\/30,
+html.dark .from-indigo-100\/30,
+html.dark .from-cyan-100\/30 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/40,
+html.dark .from-sky-100\/40,
+html.dark .from-indigo-100\/40,
+html.dark .from-cyan-100\/40 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/50,
+html.dark .from-sky-100\/50,
+html.dark .from-indigo-100\/50,
+html.dark .from-cyan-100\/50 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/60,
+html.dark .from-sky-100\/60,
+html.dark .from-cyan-100\/60 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/70,
+html.dark .from-sky-100\/70,
+html.dark .from-indigo-100\/70,
+html.dark .from-cyan-100\/70 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/80,
+html.dark .from-sky-100\/80,
+html.dark .from-indigo-100\/80,
+html.dark .from-cyan-100\/80 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-sky-100\/90,
+html.dark .from-indigo-100\/90,
+html.dark .from-cyan-100\/90 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/30,
+html.dark .from-green-50\/30 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/40,
+html.dark .from-green-50\/40 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/50,
+html.dark .from-green-50\/50 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/70,
+html.dark .from-green-50\/70 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/80,
+html.dark .from-green-50\/80 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/90,
+html.dark .from-green-50\/90 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/30,
+html.dark .from-green-100\/30 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/40,
+html.dark .from-green-100\/40 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/50,
+html.dark .from-green-100\/50 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/60,
+html.dark .from-green-100\/60 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/70,
+html.dark .from-green-100\/70 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/80,
+html.dark .from-green-100\/80 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/90,
+html.dark .from-green-100\/90 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/30 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/40 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/50 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/60 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/70 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/80 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/90 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/30 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/40 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/50 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/60 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/70 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/80 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/90 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/30,
+html.dark .from-rose-50\/30 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/40,
+html.dark .from-rose-50\/40 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/50,
+html.dark .from-rose-50\/50 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/60,
+html.dark .from-rose-50\/60 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/70,
+html.dark .from-rose-50\/70 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/80,
+html.dark .from-rose-50\/80 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/90,
+html.dark .from-rose-50\/90 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/30,
+html.dark .from-rose-100\/30 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/40,
+html.dark .from-rose-100\/40 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/50,
+html.dark .from-rose-100\/50 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/60,
+html.dark .from-rose-100\/60 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/70,
+html.dark .from-rose-100\/70 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/80,
+html.dark .from-rose-100\/80 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/90,
+html.dark .from-rose-100\/90 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/30,
+html.dark .from-orange-50\/30,
+html.dark .from-yellow-50\/30 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/40,
+html.dark .from-orange-50\/40,
+html.dark .from-yellow-50\/40 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/50,
+html.dark .from-orange-50\/50,
+html.dark .from-yellow-50\/50 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/60,
+html.dark .from-orange-50\/60,
+html.dark .from-yellow-50\/60 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/70,
+html.dark .from-orange-50\/70,
+html.dark .from-yellow-50\/70 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-orange-50\/80,
+html.dark .from-yellow-50\/80 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/90,
+html.dark .from-orange-50\/90,
+html.dark .from-yellow-50\/90 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/30,
+html.dark .from-orange-100\/30,
+html.dark .from-yellow-100\/30 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/40,
+html.dark .from-orange-100\/40,
+html.dark .from-yellow-100\/40 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/50,
+html.dark .from-orange-100\/50,
+html.dark .from-yellow-100\/50 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/60,
+html.dark .from-orange-100\/60,
+html.dark .from-yellow-100\/60 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/70,
+html.dark .from-orange-100\/70,
+html.dark .from-yellow-100\/70 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/80,
+html.dark .from-orange-100\/80,
+html.dark .from-yellow-100\/80 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/90,
+html.dark .from-orange-100\/90,
+html.dark .from-yellow-100\/90 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/30,
+html.dark .from-purple-50\/30,
+html.dark .from-fuchsia-50\/30 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/40,
+html.dark .from-purple-50\/40,
+html.dark .from-fuchsia-50\/40 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-fuchsia-50\/50 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-fuchsia-50\/60 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/70,
+html.dark .from-purple-50\/70,
+html.dark .from-fuchsia-50\/70 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/80,
+html.dark .from-purple-50\/80,
+html.dark .from-fuchsia-50\/80 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/90,
+html.dark .from-purple-50\/90,
+html.dark .from-fuchsia-50\/90 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/30,
+html.dark .from-purple-100\/30,
+html.dark .from-fuchsia-100\/30 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/40,
+html.dark .from-purple-100\/40,
+html.dark .from-fuchsia-100\/40 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/50,
+html.dark .from-purple-100\/50,
+html.dark .from-fuchsia-100\/50 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/60,
+html.dark .from-purple-100\/60,
+html.dark .from-fuchsia-100\/60 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/70,
+html.dark .from-purple-100\/70,
+html.dark .from-fuchsia-100\/70 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/80,
+html.dark .from-purple-100\/80,
+html.dark .from-fuchsia-100\/80 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/90,
+html.dark .from-purple-100\/90,
+html.dark .from-fuchsia-100\/90 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/30 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/40 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/50 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/60 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/70 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/80 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/90 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/30 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/40 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/50 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/60 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/70 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/80 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/90 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .to-slate-50\/30,
+html.dark .to-gray-50\/30,
+html.dark .to-zinc-50\/30,
+html.dark .to-neutral-50\/30 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/40,
+html.dark .to-gray-50\/40,
+html.dark .to-zinc-50\/40,
+html.dark .to-neutral-50\/40 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/50,
+html.dark .to-gray-50\/50,
+html.dark .to-zinc-50\/50,
+html.dark .to-neutral-50\/50 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/60,
+html.dark .to-gray-50\/60,
+html.dark .to-zinc-50\/60,
+html.dark .to-neutral-50\/60 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/70,
+html.dark .to-gray-50\/70,
+html.dark .to-zinc-50\/70,
+html.dark .to-neutral-50\/70 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/80,
+html.dark .to-gray-50\/80,
+html.dark .to-zinc-50\/80,
+html.dark .to-neutral-50\/80 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/90,
+html.dark .to-gray-50\/90,
+html.dark .to-zinc-50\/90,
+html.dark .to-neutral-50\/90 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/30,
+html.dark .to-gray-100\/30,
+html.dark .to-zinc-100\/30,
+html.dark .to-neutral-100\/30 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/40,
+html.dark .to-gray-100\/40,
+html.dark .to-zinc-100\/40,
+html.dark .to-neutral-100\/40 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-neutral-100\/50 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/60,
+html.dark .to-gray-100\/60,
+html.dark .to-zinc-100\/60,
+html.dark .to-neutral-100\/60 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/70,
+html.dark .to-gray-100\/70,
+html.dark .to-zinc-100\/70,
+html.dark .to-neutral-100\/70 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/80,
+html.dark .to-gray-100\/80,
+html.dark .to-zinc-100\/80,
+html.dark .to-neutral-100\/80 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/90,
+html.dark .to-gray-100\/90,
+html.dark .to-zinc-100\/90,
+html.dark .to-neutral-100\/90 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/30,
+html.dark .to-sky-50\/30,
+html.dark .to-cyan-50\/30 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/40,
+html.dark .to-sky-50\/40,
+html.dark .to-indigo-50\/40,
+html.dark .to-cyan-50\/40 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-sky-50\/50,
+html.dark .to-cyan-50\/50 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/60,
+html.dark .to-sky-50\/60,
+html.dark .to-indigo-50\/60,
+html.dark .to-cyan-50\/60 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/70,
+html.dark .to-sky-50\/70,
+html.dark .to-indigo-50\/70,
+html.dark .to-cyan-50\/70 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/80,
+html.dark .to-sky-50\/80,
+html.dark .to-indigo-50\/80,
+html.dark .to-cyan-50\/80 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/90,
+html.dark .to-sky-50\/90,
+html.dark .to-indigo-50\/90,
+html.dark .to-cyan-50\/90 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/30,
+html.dark .to-sky-100\/30,
+html.dark .to-indigo-100\/30,
+html.dark .to-cyan-100\/30 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-indigo-100\/40,
+html.dark .to-cyan-100\/40 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/60,
+html.dark .to-sky-100\/60,
+html.dark .to-indigo-100\/60,
+html.dark .to-cyan-100\/60 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/70,
+html.dark .to-sky-100\/70,
+html.dark .to-indigo-100\/70,
+html.dark .to-cyan-100\/70 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/80,
+html.dark .to-sky-100\/80,
+html.dark .to-indigo-100\/80,
+html.dark .to-cyan-100\/80 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/90,
+html.dark .to-sky-100\/90,
+html.dark .to-indigo-100\/90,
+html.dark .to-cyan-100\/90 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/30,
+html.dark .to-green-50\/30 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/40,
+html.dark .to-green-50\/40 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/50,
+html.dark .to-green-50\/50 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/60,
+html.dark .to-green-50\/60 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/70,
+html.dark .to-green-50\/70 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/80,
+html.dark .to-green-50\/80 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/90,
+html.dark .to-green-50\/90 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/30,
+html.dark .to-green-100\/30 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/60,
+html.dark .to-green-100\/60 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/70,
+html.dark .to-green-100\/70 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/80,
+html.dark .to-green-100\/80 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/90,
+html.dark .to-green-100\/90 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/30 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/40 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/50 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/60 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/70 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/80 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/90 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/30 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/40 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/60 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/70 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/80 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/90 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/30,
+html.dark .to-rose-50\/30 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/40,
+html.dark .to-rose-50\/40 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/50,
+html.dark .to-rose-50\/50 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/60,
+html.dark .to-rose-50\/60 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/70,
+html.dark .to-rose-50\/70 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/80,
+html.dark .to-rose-50\/80 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/90,
+html.dark .to-rose-50\/90 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/30,
+html.dark .to-rose-100\/30 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/40,
+html.dark .to-rose-100\/40 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/60,
+html.dark .to-rose-100\/60 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/80,
+html.dark .to-rose-100\/80 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/90,
+html.dark .to-rose-100\/90 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/30,
+html.dark .to-orange-50\/30,
+html.dark .to-yellow-50\/30 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/40,
+html.dark .to-orange-50\/40,
+html.dark .to-yellow-50\/40 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/50,
+html.dark .to-orange-50\/50,
+html.dark .to-yellow-50\/50 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/60,
+html.dark .to-yellow-50\/60 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/70,
+html.dark .to-orange-50\/70,
+html.dark .to-yellow-50\/70 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/80,
+html.dark .to-orange-50\/80,
+html.dark .to-yellow-50\/80 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/90,
+html.dark .to-orange-50\/90,
+html.dark .to-yellow-50\/90 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/30,
+html.dark .to-orange-100\/30,
+html.dark .to-yellow-100\/30 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-yellow-100\/40 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/60,
+html.dark .to-orange-100\/60,
+html.dark .to-yellow-100\/60 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/70,
+html.dark .to-orange-100\/70,
+html.dark .to-yellow-100\/70 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/80,
+html.dark .to-orange-100\/80,
+html.dark .to-yellow-100\/80 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/90,
+html.dark .to-orange-100\/90,
+html.dark .to-yellow-100\/90 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/30,
+html.dark .to-purple-50\/30,
+html.dark .to-fuchsia-50\/30 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/40,
+html.dark .to-purple-50\/40,
+html.dark .to-fuchsia-50\/40 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-purple-50\/60,
+html.dark .to-fuchsia-50\/60 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/70,
+html.dark .to-purple-50\/70,
+html.dark .to-fuchsia-50\/70 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/80,
+html.dark .to-purple-50\/80,
+html.dark .to-fuchsia-50\/80 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/90,
+html.dark .to-purple-50\/90,
+html.dark .to-fuchsia-50\/90 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/30,
+html.dark .to-purple-100\/30,
+html.dark .to-fuchsia-100\/30 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/40,
+html.dark .to-purple-100\/40,
+html.dark .to-fuchsia-100\/40 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/60,
+html.dark .to-purple-100\/60,
+html.dark .to-fuchsia-100\/60 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/70,
+html.dark .to-purple-100\/70,
+html.dark .to-fuchsia-100\/70 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/80,
+html.dark .to-purple-100\/80,
+html.dark .to-fuchsia-100\/80 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-fuchsia-100\/90 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/30 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/40 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/50 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/60 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/70 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/80 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/90 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/30 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/40 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/60 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/70 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/80 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/90 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .bg-white\/30 { background-color: #101827 !important; }
+html.dark .bg-white\/40 { background-color: #101827 !important; }
+html.dark .from-white\/30 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/40 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/50 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/60 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/70 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/80 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/90 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .to-white\/30 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/40 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/50 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/60 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/70 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/80 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/90 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+
+/* ============================================================================
+   v9.5 SAFETY NET FIX — base opacity-variant yang ke-skip keliru di v9.4
+   (dedup-nya kesasar karena ada varian hover:/group-hover:/even: dgn nama
+   sama). Contoh: bg-zinc-50/60 (footer Data Barang). Dicek presisi dari
+   'html.dark .<class>' sekarang.
+   ========================================================================== */
+html.dark .bg-slate-50\/40 { background-color: #151f30 !important; }
+html.dark .bg-zinc-50\/60 { background-color: #151f30 !important; }
+html.dark .bg-slate-100\/60,
+html.dark .bg-gray-100\/60 { background-color: #1a263a !important; }
+html.dark .bg-sky-50\/40 { background-color: #0c1e36 !important; }
+html.dark .bg-amber-100\/40 { background-color: #422a09 !important; }
+
+/* ============================================================================
+   v9.6 CUSTOM TABLE SCROLLBAR — komponen pakai class .table-scroll dgn
+   scrollbar-color: #d4d4d8 #fafafa (putih) di <style> sendiri. Chrome modern
+   pakai scrollbar-color & abaikan ::-webkit-scrollbar, jadi override generik
+   v8.4 tak mempan. Override scrollbar-color + webkit khusus .table-scroll.
+   ========================================================================== */
+html.dark .table-scroll { scrollbar-color: #2d4160 #0b1220 !important; }
+html.dark .table-scroll::-webkit-scrollbar-track { background: #0b1220 !important; border-radius: 99px; }
+html.dark .table-scroll::-webkit-scrollbar-thumb  { background: #2d4160 !important; border-radius: 99px; }
+html.dark .table-scroll::-webkit-scrollbar-thumb:hover { background: #3a5272 !important; }
+
+/* ============================================================================
+   v9.7 SAFETY NET EXTEND — opacity sisa (/5,/10,/15,/20,/25,/35..../95,/100)
+   yang belum dicakup v9.4 (yg cuma /30-/90). Contoh: bg-gray-50/95 (header
+   tabel Riwayat Transaksi). Semua warna -50/-100 + white, bg/from/to.
+   ========================================================================== */
+html.dark .bg-slate-50\/10,
+html.dark .bg-gray-50\/10,
+html.dark .bg-zinc-50\/10,
+html.dark .bg-neutral-50\/10 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/15,
+html.dark .bg-gray-50\/15,
+html.dark .bg-zinc-50\/15,
+html.dark .bg-neutral-50\/15 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/20,
+html.dark .bg-gray-50\/20,
+html.dark .bg-zinc-50\/20,
+html.dark .bg-neutral-50\/20 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/25,
+html.dark .bg-gray-50\/25,
+html.dark .bg-zinc-50\/25,
+html.dark .bg-neutral-50\/25 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/35,
+html.dark .bg-gray-50\/35,
+html.dark .bg-zinc-50\/35,
+html.dark .bg-neutral-50\/35 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/45,
+html.dark .bg-gray-50\/45,
+html.dark .bg-zinc-50\/45,
+html.dark .bg-neutral-50\/45 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/55,
+html.dark .bg-gray-50\/55,
+html.dark .bg-zinc-50\/55,
+html.dark .bg-neutral-50\/55 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/65,
+html.dark .bg-gray-50\/65,
+html.dark .bg-zinc-50\/65,
+html.dark .bg-neutral-50\/65 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/75,
+html.dark .bg-gray-50\/75,
+html.dark .bg-zinc-50\/75,
+html.dark .bg-neutral-50\/75 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/85,
+html.dark .bg-gray-50\/85,
+html.dark .bg-zinc-50\/85,
+html.dark .bg-neutral-50\/85 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/95,
+html.dark .bg-gray-50\/95,
+html.dark .bg-zinc-50\/95,
+html.dark .bg-neutral-50\/95 { background-color: #151f30 !important; }
+html.dark .bg-slate-50\/100,
+html.dark .bg-gray-50\/100,
+html.dark .bg-zinc-50\/100,
+html.dark .bg-neutral-50\/100 { background-color: #151f30 !important; }
+html.dark .bg-slate-100\/10,
+html.dark .bg-gray-100\/10,
+html.dark .bg-zinc-100\/10,
+html.dark .bg-neutral-100\/10 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/15,
+html.dark .bg-gray-100\/15,
+html.dark .bg-zinc-100\/15,
+html.dark .bg-neutral-100\/15 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/20,
+html.dark .bg-gray-100\/20,
+html.dark .bg-zinc-100\/20,
+html.dark .bg-neutral-100\/20 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/25,
+html.dark .bg-gray-100\/25,
+html.dark .bg-zinc-100\/25,
+html.dark .bg-neutral-100\/25 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/35,
+html.dark .bg-gray-100\/35,
+html.dark .bg-zinc-100\/35,
+html.dark .bg-neutral-100\/35 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/45,
+html.dark .bg-gray-100\/45,
+html.dark .bg-zinc-100\/45,
+html.dark .bg-neutral-100\/45 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/55,
+html.dark .bg-gray-100\/55,
+html.dark .bg-zinc-100\/55,
+html.dark .bg-neutral-100\/55 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/65,
+html.dark .bg-gray-100\/65,
+html.dark .bg-zinc-100\/65,
+html.dark .bg-neutral-100\/65 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/75,
+html.dark .bg-gray-100\/75,
+html.dark .bg-zinc-100\/75,
+html.dark .bg-neutral-100\/75 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/85,
+html.dark .bg-gray-100\/85,
+html.dark .bg-zinc-100\/85,
+html.dark .bg-neutral-100\/85 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/95,
+html.dark .bg-gray-100\/95,
+html.dark .bg-zinc-100\/95,
+html.dark .bg-neutral-100\/95 { background-color: #1a263a !important; }
+html.dark .bg-slate-100\/100,
+html.dark .bg-gray-100\/100,
+html.dark .bg-zinc-100\/100,
+html.dark .bg-neutral-100\/100 { background-color: #1a263a !important; }
+html.dark .bg-blue-50\/10,
+html.dark .bg-sky-50\/10,
+html.dark .bg-indigo-50\/10,
+html.dark .bg-cyan-50\/10 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/15,
+html.dark .bg-sky-50\/15,
+html.dark .bg-indigo-50\/15,
+html.dark .bg-cyan-50\/15 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/20,
+html.dark .bg-sky-50\/20,
+html.dark .bg-indigo-50\/20,
+html.dark .bg-cyan-50\/20 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/25,
+html.dark .bg-sky-50\/25,
+html.dark .bg-indigo-50\/25,
+html.dark .bg-cyan-50\/25 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/35,
+html.dark .bg-sky-50\/35,
+html.dark .bg-indigo-50\/35,
+html.dark .bg-cyan-50\/35 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/45,
+html.dark .bg-sky-50\/45,
+html.dark .bg-indigo-50\/45,
+html.dark .bg-cyan-50\/45 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/55,
+html.dark .bg-sky-50\/55,
+html.dark .bg-indigo-50\/55,
+html.dark .bg-cyan-50\/55 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/65,
+html.dark .bg-sky-50\/65,
+html.dark .bg-indigo-50\/65,
+html.dark .bg-cyan-50\/65 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/75,
+html.dark .bg-sky-50\/75,
+html.dark .bg-indigo-50\/75,
+html.dark .bg-cyan-50\/75 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/85,
+html.dark .bg-sky-50\/85,
+html.dark .bg-indigo-50\/85,
+html.dark .bg-cyan-50\/85 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/95,
+html.dark .bg-sky-50\/95,
+html.dark .bg-indigo-50\/95,
+html.dark .bg-cyan-50\/95 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-50\/100,
+html.dark .bg-sky-50\/100,
+html.dark .bg-indigo-50\/100,
+html.dark .bg-cyan-50\/100 { background-color: #0c1e36 !important; }
+html.dark .bg-blue-100\/10,
+html.dark .bg-sky-100\/10,
+html.dark .bg-indigo-100\/10,
+html.dark .bg-cyan-100\/10 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/15,
+html.dark .bg-sky-100\/15,
+html.dark .bg-indigo-100\/15,
+html.dark .bg-cyan-100\/15 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/20,
+html.dark .bg-sky-100\/20,
+html.dark .bg-indigo-100\/20,
+html.dark .bg-cyan-100\/20 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/25,
+html.dark .bg-sky-100\/25,
+html.dark .bg-indigo-100\/25,
+html.dark .bg-cyan-100\/25 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/35,
+html.dark .bg-sky-100\/35,
+html.dark .bg-indigo-100\/35,
+html.dark .bg-cyan-100\/35 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/45,
+html.dark .bg-sky-100\/45,
+html.dark .bg-indigo-100\/45,
+html.dark .bg-cyan-100\/45 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/55,
+html.dark .bg-sky-100\/55,
+html.dark .bg-indigo-100\/55,
+html.dark .bg-cyan-100\/55 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/65,
+html.dark .bg-sky-100\/65,
+html.dark .bg-indigo-100\/65,
+html.dark .bg-cyan-100\/65 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/75,
+html.dark .bg-sky-100\/75,
+html.dark .bg-indigo-100\/75,
+html.dark .bg-cyan-100\/75 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/85,
+html.dark .bg-sky-100\/85,
+html.dark .bg-indigo-100\/85,
+html.dark .bg-cyan-100\/85 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/95,
+html.dark .bg-sky-100\/95,
+html.dark .bg-indigo-100\/95,
+html.dark .bg-cyan-100\/95 { background-color: #142e50 !important; }
+html.dark .bg-blue-100\/100,
+html.dark .bg-sky-100\/100,
+html.dark .bg-indigo-100\/100,
+html.dark .bg-cyan-100\/100 { background-color: #142e50 !important; }
+html.dark .bg-emerald-50\/10,
+html.dark .bg-green-50\/10 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/15,
+html.dark .bg-green-50\/15 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/20,
+html.dark .bg-green-50\/20 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/25,
+html.dark .bg-green-50\/25 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/35,
+html.dark .bg-green-50\/35 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/45,
+html.dark .bg-green-50\/45 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/55,
+html.dark .bg-green-50\/55 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/65,
+html.dark .bg-green-50\/65 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/75,
+html.dark .bg-green-50\/75 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/85,
+html.dark .bg-green-50\/85 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/95,
+html.dark .bg-green-50\/95 { background-color: #072517 !important; }
+html.dark .bg-emerald-50\/100,
+html.dark .bg-green-50\/100 { background-color: #072517 !important; }
+html.dark .bg-emerald-100\/10,
+html.dark .bg-green-100\/10 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/15,
+html.dark .bg-green-100\/15 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/20,
+html.dark .bg-green-100\/20 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/25,
+html.dark .bg-green-100\/25 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/35,
+html.dark .bg-green-100\/35 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/45,
+html.dark .bg-green-100\/45 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/55,
+html.dark .bg-green-100\/55 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/65,
+html.dark .bg-green-100\/65 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/75,
+html.dark .bg-green-100\/75 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/85,
+html.dark .bg-green-100\/85 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/95,
+html.dark .bg-green-100\/95 { background-color: #0d3824 !important; }
+html.dark .bg-emerald-100\/100,
+html.dark .bg-green-100\/100 { background-color: #0d3824 !important; }
+html.dark .bg-teal-50\/10 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/15 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/20 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/25 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/35 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/45 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/55 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/65 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/75 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/85 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/95 { background-color: #0a2524 !important; }
+html.dark .bg-teal-50\/100 { background-color: #0a2524 !important; }
+html.dark .bg-teal-100\/10 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/15 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/20 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/25 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/35 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/45 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/55 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/65 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/75 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/85 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/95 { background-color: #123d3b !important; }
+html.dark .bg-teal-100\/100 { background-color: #123d3b !important; }
+html.dark .bg-red-50\/10,
+html.dark .bg-rose-50\/10 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/15,
+html.dark .bg-rose-50\/15 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/20,
+html.dark .bg-rose-50\/20 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/25,
+html.dark .bg-rose-50\/25 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/35,
+html.dark .bg-rose-50\/35 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/45,
+html.dark .bg-rose-50\/45 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/55,
+html.dark .bg-rose-50\/55 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/65,
+html.dark .bg-rose-50\/65 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/75,
+html.dark .bg-rose-50\/75 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/85,
+html.dark .bg-rose-50\/85 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/95,
+html.dark .bg-rose-50\/95 { background-color: #2d0e17 !important; }
+html.dark .bg-red-50\/100,
+html.dark .bg-rose-50\/100 { background-color: #2d0e17 !important; }
+html.dark .bg-red-100\/10,
+html.dark .bg-rose-100\/10 { background-color: #451522 !important; }
+html.dark .bg-red-100\/15,
+html.dark .bg-rose-100\/15 { background-color: #451522 !important; }
+html.dark .bg-red-100\/20,
+html.dark .bg-rose-100\/20 { background-color: #451522 !important; }
+html.dark .bg-red-100\/25,
+html.dark .bg-rose-100\/25 { background-color: #451522 !important; }
+html.dark .bg-red-100\/35,
+html.dark .bg-rose-100\/35 { background-color: #451522 !important; }
+html.dark .bg-red-100\/45,
+html.dark .bg-rose-100\/45 { background-color: #451522 !important; }
+html.dark .bg-red-100\/55,
+html.dark .bg-rose-100\/55 { background-color: #451522 !important; }
+html.dark .bg-red-100\/65,
+html.dark .bg-rose-100\/65 { background-color: #451522 !important; }
+html.dark .bg-red-100\/75,
+html.dark .bg-rose-100\/75 { background-color: #451522 !important; }
+html.dark .bg-red-100\/85,
+html.dark .bg-rose-100\/85 { background-color: #451522 !important; }
+html.dark .bg-red-100\/95,
+html.dark .bg-rose-100\/95 { background-color: #451522 !important; }
+html.dark .bg-red-100\/100,
+html.dark .bg-rose-100\/100 { background-color: #451522 !important; }
+html.dark .bg-amber-50\/10,
+html.dark .bg-orange-50\/10,
+html.dark .bg-yellow-50\/10 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/15,
+html.dark .bg-orange-50\/15,
+html.dark .bg-yellow-50\/15 { background-color: #2b1b06 !important; }
+html.dark .bg-orange-50\/20,
+html.dark .bg-yellow-50\/20 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/25,
+html.dark .bg-orange-50\/25,
+html.dark .bg-yellow-50\/25 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/35,
+html.dark .bg-orange-50\/35,
+html.dark .bg-yellow-50\/35 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/45,
+html.dark .bg-orange-50\/45,
+html.dark .bg-yellow-50\/45 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/55,
+html.dark .bg-orange-50\/55,
+html.dark .bg-yellow-50\/55 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/65,
+html.dark .bg-orange-50\/65,
+html.dark .bg-yellow-50\/65 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/75,
+html.dark .bg-orange-50\/75,
+html.dark .bg-yellow-50\/75 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/85,
+html.dark .bg-orange-50\/85,
+html.dark .bg-yellow-50\/85 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/95,
+html.dark .bg-orange-50\/95,
+html.dark .bg-yellow-50\/95 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-50\/100,
+html.dark .bg-orange-50\/100,
+html.dark .bg-yellow-50\/100 { background-color: #2b1b06 !important; }
+html.dark .bg-amber-100\/10,
+html.dark .bg-orange-100\/10,
+html.dark .bg-yellow-100\/10 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/15,
+html.dark .bg-orange-100\/15,
+html.dark .bg-yellow-100\/15 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/20,
+html.dark .bg-orange-100\/20,
+html.dark .bg-yellow-100\/20 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/25,
+html.dark .bg-orange-100\/25,
+html.dark .bg-yellow-100\/25 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/35,
+html.dark .bg-orange-100\/35,
+html.dark .bg-yellow-100\/35 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/45,
+html.dark .bg-orange-100\/45,
+html.dark .bg-yellow-100\/45 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/55,
+html.dark .bg-orange-100\/55,
+html.dark .bg-yellow-100\/55 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/65,
+html.dark .bg-orange-100\/65,
+html.dark .bg-yellow-100\/65 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/75,
+html.dark .bg-orange-100\/75,
+html.dark .bg-yellow-100\/75 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/85,
+html.dark .bg-orange-100\/85,
+html.dark .bg-yellow-100\/85 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/95,
+html.dark .bg-orange-100\/95,
+html.dark .bg-yellow-100\/95 { background-color: #422a09 !important; }
+html.dark .bg-amber-100\/100,
+html.dark .bg-orange-100\/100,
+html.dark .bg-yellow-100\/100 { background-color: #422a09 !important; }
+html.dark .bg-violet-50\/10,
+html.dark .bg-purple-50\/10,
+html.dark .bg-fuchsia-50\/10 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/15,
+html.dark .bg-purple-50\/15,
+html.dark .bg-fuchsia-50\/15 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/20,
+html.dark .bg-purple-50\/20,
+html.dark .bg-fuchsia-50\/20 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/25,
+html.dark .bg-purple-50\/25,
+html.dark .bg-fuchsia-50\/25 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/35,
+html.dark .bg-purple-50\/35,
+html.dark .bg-fuchsia-50\/35 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/45,
+html.dark .bg-purple-50\/45,
+html.dark .bg-fuchsia-50\/45 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/55,
+html.dark .bg-purple-50\/55,
+html.dark .bg-fuchsia-50\/55 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/65,
+html.dark .bg-purple-50\/65,
+html.dark .bg-fuchsia-50\/65 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/75,
+html.dark .bg-purple-50\/75,
+html.dark .bg-fuchsia-50\/75 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/85,
+html.dark .bg-purple-50\/85,
+html.dark .bg-fuchsia-50\/85 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/95,
+html.dark .bg-purple-50\/95,
+html.dark .bg-fuchsia-50\/95 { background-color: #1d1236 !important; }
+html.dark .bg-violet-50\/100,
+html.dark .bg-purple-50\/100,
+html.dark .bg-fuchsia-50\/100 { background-color: #1d1236 !important; }
+html.dark .bg-violet-100\/10,
+html.dark .bg-purple-100\/10,
+html.dark .bg-fuchsia-100\/10 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/15,
+html.dark .bg-purple-100\/15,
+html.dark .bg-fuchsia-100\/15 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/20,
+html.dark .bg-purple-100\/20,
+html.dark .bg-fuchsia-100\/20 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/25,
+html.dark .bg-purple-100\/25,
+html.dark .bg-fuchsia-100\/25 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/35,
+html.dark .bg-purple-100\/35,
+html.dark .bg-fuchsia-100\/35 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/45,
+html.dark .bg-purple-100\/45,
+html.dark .bg-fuchsia-100\/45 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/55,
+html.dark .bg-purple-100\/55,
+html.dark .bg-fuchsia-100\/55 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/65,
+html.dark .bg-purple-100\/65,
+html.dark .bg-fuchsia-100\/65 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/75,
+html.dark .bg-purple-100\/75,
+html.dark .bg-fuchsia-100\/75 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/85,
+html.dark .bg-purple-100\/85,
+html.dark .bg-fuchsia-100\/85 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/95,
+html.dark .bg-purple-100\/95,
+html.dark .bg-fuchsia-100\/95 { background-color: #2e1c55 !important; }
+html.dark .bg-violet-100\/100,
+html.dark .bg-purple-100\/100,
+html.dark .bg-fuchsia-100\/100 { background-color: #2e1c55 !important; }
+html.dark .bg-pink-50\/10 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/15 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/20 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/25 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/35 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/45 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/55 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/65 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/75 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/85 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/95 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-50\/100 { background-color: #3a1c2c !important; }
+html.dark .bg-pink-100\/10 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/15 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/20 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/25 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/35 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/45 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/55 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/65 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/75 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/85 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/95 { background-color: #4a2436 !important; }
+html.dark .bg-pink-100\/100 { background-color: #4a2436 !important; }
+html.dark .from-slate-50\/10,
+html.dark .from-gray-50\/10,
+html.dark .from-zinc-50\/10,
+html.dark .from-neutral-50\/10 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/15,
+html.dark .from-gray-50\/15,
+html.dark .from-zinc-50\/15,
+html.dark .from-neutral-50\/15 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/20,
+html.dark .from-gray-50\/20,
+html.dark .from-zinc-50\/20,
+html.dark .from-neutral-50\/20 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/25,
+html.dark .from-gray-50\/25,
+html.dark .from-zinc-50\/25,
+html.dark .from-neutral-50\/25 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/35,
+html.dark .from-gray-50\/35,
+html.dark .from-zinc-50\/35,
+html.dark .from-neutral-50\/35 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/45,
+html.dark .from-gray-50\/45,
+html.dark .from-zinc-50\/45,
+html.dark .from-neutral-50\/45 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/55,
+html.dark .from-gray-50\/55,
+html.dark .from-zinc-50\/55,
+html.dark .from-neutral-50\/55 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/65,
+html.dark .from-gray-50\/65,
+html.dark .from-zinc-50\/65,
+html.dark .from-neutral-50\/65 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/75,
+html.dark .from-gray-50\/75,
+html.dark .from-zinc-50\/75,
+html.dark .from-neutral-50\/75 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/85,
+html.dark .from-gray-50\/85,
+html.dark .from-zinc-50\/85,
+html.dark .from-neutral-50\/85 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/95,
+html.dark .from-gray-50\/95,
+html.dark .from-zinc-50\/95,
+html.dark .from-neutral-50\/95 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-50\/100,
+html.dark .from-gray-50\/100,
+html.dark .from-zinc-50\/100,
+html.dark .from-neutral-50\/100 { --tw-gradient-from: #151f30 var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/10,
+html.dark .from-gray-100\/10,
+html.dark .from-zinc-100\/10,
+html.dark .from-neutral-100\/10 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/15,
+html.dark .from-gray-100\/15,
+html.dark .from-zinc-100\/15,
+html.dark .from-neutral-100\/15 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/20,
+html.dark .from-gray-100\/20,
+html.dark .from-zinc-100\/20,
+html.dark .from-neutral-100\/20 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/25,
+html.dark .from-gray-100\/25,
+html.dark .from-zinc-100\/25,
+html.dark .from-neutral-100\/25 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/35,
+html.dark .from-gray-100\/35,
+html.dark .from-zinc-100\/35,
+html.dark .from-neutral-100\/35 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/45,
+html.dark .from-gray-100\/45,
+html.dark .from-zinc-100\/45,
+html.dark .from-neutral-100\/45 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/55,
+html.dark .from-gray-100\/55,
+html.dark .from-zinc-100\/55,
+html.dark .from-neutral-100\/55 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/65,
+html.dark .from-gray-100\/65,
+html.dark .from-zinc-100\/65,
+html.dark .from-neutral-100\/65 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/75,
+html.dark .from-gray-100\/75,
+html.dark .from-zinc-100\/75,
+html.dark .from-neutral-100\/75 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/85,
+html.dark .from-gray-100\/85,
+html.dark .from-zinc-100\/85,
+html.dark .from-neutral-100\/85 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/95,
+html.dark .from-gray-100\/95,
+html.dark .from-zinc-100\/95,
+html.dark .from-neutral-100\/95 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-slate-100\/100,
+html.dark .from-gray-100\/100,
+html.dark .from-zinc-100\/100,
+html.dark .from-neutral-100\/100 { --tw-gradient-from: #1a263a var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/10,
+html.dark .from-sky-50\/10,
+html.dark .from-indigo-50\/10,
+html.dark .from-cyan-50\/10 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/15,
+html.dark .from-sky-50\/15,
+html.dark .from-indigo-50\/15,
+html.dark .from-cyan-50\/15 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/20,
+html.dark .from-sky-50\/20,
+html.dark .from-indigo-50\/20,
+html.dark .from-cyan-50\/20 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/25,
+html.dark .from-sky-50\/25,
+html.dark .from-indigo-50\/25,
+html.dark .from-cyan-50\/25 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/35,
+html.dark .from-sky-50\/35,
+html.dark .from-indigo-50\/35,
+html.dark .from-cyan-50\/35 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/45,
+html.dark .from-sky-50\/45,
+html.dark .from-indigo-50\/45,
+html.dark .from-cyan-50\/45 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/55,
+html.dark .from-sky-50\/55,
+html.dark .from-indigo-50\/55,
+html.dark .from-cyan-50\/55 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/65,
+html.dark .from-sky-50\/65,
+html.dark .from-indigo-50\/65,
+html.dark .from-cyan-50\/65 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/75,
+html.dark .from-sky-50\/75,
+html.dark .from-indigo-50\/75,
+html.dark .from-cyan-50\/75 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/85,
+html.dark .from-sky-50\/85,
+html.dark .from-indigo-50\/85,
+html.dark .from-cyan-50\/85 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/95,
+html.dark .from-sky-50\/95,
+html.dark .from-indigo-50\/95,
+html.dark .from-cyan-50\/95 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-50\/100,
+html.dark .from-sky-50\/100,
+html.dark .from-indigo-50\/100,
+html.dark .from-cyan-50\/100 { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/10,
+html.dark .from-sky-100\/10,
+html.dark .from-indigo-100\/10,
+html.dark .from-cyan-100\/10 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/15,
+html.dark .from-sky-100\/15,
+html.dark .from-indigo-100\/15,
+html.dark .from-cyan-100\/15 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/20,
+html.dark .from-sky-100\/20,
+html.dark .from-indigo-100\/20,
+html.dark .from-cyan-100\/20 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/25,
+html.dark .from-sky-100\/25,
+html.dark .from-indigo-100\/25,
+html.dark .from-cyan-100\/25 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/35,
+html.dark .from-sky-100\/35,
+html.dark .from-indigo-100\/35,
+html.dark .from-cyan-100\/35 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/45,
+html.dark .from-sky-100\/45,
+html.dark .from-indigo-100\/45,
+html.dark .from-cyan-100\/45 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/55,
+html.dark .from-sky-100\/55,
+html.dark .from-indigo-100\/55,
+html.dark .from-cyan-100\/55 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/65,
+html.dark .from-sky-100\/65,
+html.dark .from-indigo-100\/65,
+html.dark .from-cyan-100\/65 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/75,
+html.dark .from-sky-100\/75,
+html.dark .from-indigo-100\/75,
+html.dark .from-cyan-100\/75 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/85,
+html.dark .from-sky-100\/85,
+html.dark .from-indigo-100\/85,
+html.dark .from-cyan-100\/85 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/95,
+html.dark .from-sky-100\/95,
+html.dark .from-indigo-100\/95,
+html.dark .from-cyan-100\/95 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-blue-100\/100,
+html.dark .from-sky-100\/100,
+html.dark .from-indigo-100\/100,
+html.dark .from-cyan-100\/100 { --tw-gradient-from: #142e50 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/10,
+html.dark .from-green-50\/10 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/15,
+html.dark .from-green-50\/15 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/20,
+html.dark .from-green-50\/20 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/25,
+html.dark .from-green-50\/25 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/35,
+html.dark .from-green-50\/35 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/45,
+html.dark .from-green-50\/45 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/55,
+html.dark .from-green-50\/55 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/65,
+html.dark .from-green-50\/65 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/75,
+html.dark .from-green-50\/75 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/85,
+html.dark .from-green-50\/85 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/95,
+html.dark .from-green-50\/95 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-50\/100,
+html.dark .from-green-50\/100 { --tw-gradient-from: #072517 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/10,
+html.dark .from-green-100\/10 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/15,
+html.dark .from-green-100\/15 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/20,
+html.dark .from-green-100\/20 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/25,
+html.dark .from-green-100\/25 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/35,
+html.dark .from-green-100\/35 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/45,
+html.dark .from-green-100\/45 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/55,
+html.dark .from-green-100\/55 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/65,
+html.dark .from-green-100\/65 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/75,
+html.dark .from-green-100\/75 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/85,
+html.dark .from-green-100\/85 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/95,
+html.dark .from-green-100\/95 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-emerald-100\/100,
+html.dark .from-green-100\/100 { --tw-gradient-from: #0d3824 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/10 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/15 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/20 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/25 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/35 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/45 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/55 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/65 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/75 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/85 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/95 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-50\/100 { --tw-gradient-from: #0a2524 var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/10 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/15 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/20 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/25 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/35 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/45 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/55 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/65 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/75 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/85 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/95 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-teal-100\/100 { --tw-gradient-from: #123d3b var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/10,
+html.dark .from-rose-50\/10 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/15,
+html.dark .from-rose-50\/15 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/20,
+html.dark .from-rose-50\/20 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/25,
+html.dark .from-rose-50\/25 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/35,
+html.dark .from-rose-50\/35 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/45,
+html.dark .from-rose-50\/45 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/55,
+html.dark .from-rose-50\/55 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/65,
+html.dark .from-rose-50\/65 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/75,
+html.dark .from-rose-50\/75 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/85,
+html.dark .from-rose-50\/85 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/95,
+html.dark .from-rose-50\/95 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-50\/100,
+html.dark .from-rose-50\/100 { --tw-gradient-from: #2d0e17 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/10,
+html.dark .from-rose-100\/10 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/15,
+html.dark .from-rose-100\/15 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/20,
+html.dark .from-rose-100\/20 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/25,
+html.dark .from-rose-100\/25 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/35,
+html.dark .from-rose-100\/35 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/45,
+html.dark .from-rose-100\/45 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/55,
+html.dark .from-rose-100\/55 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/65,
+html.dark .from-rose-100\/65 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/75,
+html.dark .from-rose-100\/75 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/85,
+html.dark .from-rose-100\/85 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/95,
+html.dark .from-rose-100\/95 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-red-100\/100,
+html.dark .from-rose-100\/100 { --tw-gradient-from: #451522 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/10,
+html.dark .from-orange-50\/10,
+html.dark .from-yellow-50\/10 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/15,
+html.dark .from-orange-50\/15,
+html.dark .from-yellow-50\/15 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/20,
+html.dark .from-orange-50\/20,
+html.dark .from-yellow-50\/20 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/25,
+html.dark .from-orange-50\/25,
+html.dark .from-yellow-50\/25 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/35,
+html.dark .from-orange-50\/35,
+html.dark .from-yellow-50\/35 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/45,
+html.dark .from-orange-50\/45,
+html.dark .from-yellow-50\/45 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/55,
+html.dark .from-orange-50\/55,
+html.dark .from-yellow-50\/55 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/65,
+html.dark .from-orange-50\/65,
+html.dark .from-yellow-50\/65 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/75,
+html.dark .from-orange-50\/75,
+html.dark .from-yellow-50\/75 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/85,
+html.dark .from-orange-50\/85,
+html.dark .from-yellow-50\/85 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/95,
+html.dark .from-orange-50\/95,
+html.dark .from-yellow-50\/95 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-50\/100,
+html.dark .from-orange-50\/100,
+html.dark .from-yellow-50\/100 { --tw-gradient-from: #2b1b06 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/10,
+html.dark .from-orange-100\/10,
+html.dark .from-yellow-100\/10 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/15,
+html.dark .from-orange-100\/15,
+html.dark .from-yellow-100\/15 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/20,
+html.dark .from-orange-100\/20,
+html.dark .from-yellow-100\/20 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/25,
+html.dark .from-orange-100\/25,
+html.dark .from-yellow-100\/25 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/35,
+html.dark .from-orange-100\/35,
+html.dark .from-yellow-100\/35 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/45,
+html.dark .from-orange-100\/45,
+html.dark .from-yellow-100\/45 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/55,
+html.dark .from-orange-100\/55,
+html.dark .from-yellow-100\/55 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/65,
+html.dark .from-orange-100\/65,
+html.dark .from-yellow-100\/65 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/75,
+html.dark .from-orange-100\/75,
+html.dark .from-yellow-100\/75 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/85,
+html.dark .from-orange-100\/85,
+html.dark .from-yellow-100\/85 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/95,
+html.dark .from-orange-100\/95,
+html.dark .from-yellow-100\/95 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-amber-100\/100,
+html.dark .from-orange-100\/100,
+html.dark .from-yellow-100\/100 { --tw-gradient-from: #422a09 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/10,
+html.dark .from-purple-50\/10,
+html.dark .from-fuchsia-50\/10 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/15,
+html.dark .from-purple-50\/15,
+html.dark .from-fuchsia-50\/15 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/20,
+html.dark .from-purple-50\/20,
+html.dark .from-fuchsia-50\/20 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/25,
+html.dark .from-purple-50\/25,
+html.dark .from-fuchsia-50\/25 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/35,
+html.dark .from-purple-50\/35,
+html.dark .from-fuchsia-50\/35 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/45,
+html.dark .from-purple-50\/45,
+html.dark .from-fuchsia-50\/45 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/55,
+html.dark .from-purple-50\/55,
+html.dark .from-fuchsia-50\/55 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/65,
+html.dark .from-purple-50\/65,
+html.dark .from-fuchsia-50\/65 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/75,
+html.dark .from-purple-50\/75,
+html.dark .from-fuchsia-50\/75 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/85,
+html.dark .from-purple-50\/85,
+html.dark .from-fuchsia-50\/85 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/95,
+html.dark .from-purple-50\/95,
+html.dark .from-fuchsia-50\/95 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-50\/100,
+html.dark .from-purple-50\/100,
+html.dark .from-fuchsia-50\/100 { --tw-gradient-from: #1d1236 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/10,
+html.dark .from-purple-100\/10,
+html.dark .from-fuchsia-100\/10 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/15,
+html.dark .from-purple-100\/15,
+html.dark .from-fuchsia-100\/15 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/20,
+html.dark .from-purple-100\/20,
+html.dark .from-fuchsia-100\/20 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/25,
+html.dark .from-purple-100\/25,
+html.dark .from-fuchsia-100\/25 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/35,
+html.dark .from-purple-100\/35,
+html.dark .from-fuchsia-100\/35 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/45,
+html.dark .from-purple-100\/45,
+html.dark .from-fuchsia-100\/45 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/55,
+html.dark .from-purple-100\/55,
+html.dark .from-fuchsia-100\/55 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/65,
+html.dark .from-purple-100\/65,
+html.dark .from-fuchsia-100\/65 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/75,
+html.dark .from-purple-100\/75,
+html.dark .from-fuchsia-100\/75 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/85,
+html.dark .from-purple-100\/85,
+html.dark .from-fuchsia-100\/85 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/95,
+html.dark .from-purple-100\/95,
+html.dark .from-fuchsia-100\/95 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-violet-100\/100,
+html.dark .from-purple-100\/100,
+html.dark .from-fuchsia-100\/100 { --tw-gradient-from: #2e1c55 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/10 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/15 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/20 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/25 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/35 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/45 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/55 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/65 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/75 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/85 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/95 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-50\/100 { --tw-gradient-from: #3a1c2c var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/10 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/15 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/20 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/25 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/35 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/45 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/55 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/65 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/75 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/85 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/95 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .from-pink-100\/100 { --tw-gradient-from: #4a2436 var(--tw-gradient-from-position) !important; }
+html.dark .to-slate-50\/10,
+html.dark .to-gray-50\/10,
+html.dark .to-zinc-50\/10,
+html.dark .to-neutral-50\/10 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/15,
+html.dark .to-gray-50\/15,
+html.dark .to-zinc-50\/15,
+html.dark .to-neutral-50\/15 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/20,
+html.dark .to-gray-50\/20,
+html.dark .to-zinc-50\/20,
+html.dark .to-neutral-50\/20 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/25,
+html.dark .to-gray-50\/25,
+html.dark .to-zinc-50\/25,
+html.dark .to-neutral-50\/25 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/35,
+html.dark .to-gray-50\/35,
+html.dark .to-zinc-50\/35,
+html.dark .to-neutral-50\/35 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/45,
+html.dark .to-gray-50\/45,
+html.dark .to-zinc-50\/45,
+html.dark .to-neutral-50\/45 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/55,
+html.dark .to-gray-50\/55,
+html.dark .to-zinc-50\/55,
+html.dark .to-neutral-50\/55 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/65,
+html.dark .to-gray-50\/65,
+html.dark .to-zinc-50\/65,
+html.dark .to-neutral-50\/65 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/75,
+html.dark .to-gray-50\/75,
+html.dark .to-zinc-50\/75,
+html.dark .to-neutral-50\/75 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/85,
+html.dark .to-gray-50\/85,
+html.dark .to-zinc-50\/85,
+html.dark .to-neutral-50\/85 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/95,
+html.dark .to-gray-50\/95,
+html.dark .to-zinc-50\/95,
+html.dark .to-neutral-50\/95 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-50\/100,
+html.dark .to-gray-50\/100,
+html.dark .to-zinc-50\/100,
+html.dark .to-neutral-50\/100 { --tw-gradient-to: #151f30 var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/10,
+html.dark .to-gray-100\/10,
+html.dark .to-zinc-100\/10,
+html.dark .to-neutral-100\/10 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/15,
+html.dark .to-gray-100\/15,
+html.dark .to-zinc-100\/15,
+html.dark .to-neutral-100\/15 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/20,
+html.dark .to-gray-100\/20,
+html.dark .to-zinc-100\/20,
+html.dark .to-neutral-100\/20 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/25,
+html.dark .to-gray-100\/25,
+html.dark .to-zinc-100\/25,
+html.dark .to-neutral-100\/25 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/35,
+html.dark .to-gray-100\/35,
+html.dark .to-zinc-100\/35,
+html.dark .to-neutral-100\/35 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/45,
+html.dark .to-gray-100\/45,
+html.dark .to-zinc-100\/45,
+html.dark .to-neutral-100\/45 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/55,
+html.dark .to-gray-100\/55,
+html.dark .to-zinc-100\/55,
+html.dark .to-neutral-100\/55 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/65,
+html.dark .to-gray-100\/65,
+html.dark .to-zinc-100\/65,
+html.dark .to-neutral-100\/65 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/75,
+html.dark .to-gray-100\/75,
+html.dark .to-zinc-100\/75,
+html.dark .to-neutral-100\/75 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/85,
+html.dark .to-gray-100\/85,
+html.dark .to-zinc-100\/85,
+html.dark .to-neutral-100\/85 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/95,
+html.dark .to-gray-100\/95,
+html.dark .to-zinc-100\/95,
+html.dark .to-neutral-100\/95 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-slate-100\/100,
+html.dark .to-gray-100\/100,
+html.dark .to-zinc-100\/100,
+html.dark .to-neutral-100\/100 { --tw-gradient-to: #1a263a var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/10,
+html.dark .to-sky-50\/10,
+html.dark .to-indigo-50\/10,
+html.dark .to-cyan-50\/10 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/15,
+html.dark .to-sky-50\/15,
+html.dark .to-indigo-50\/15,
+html.dark .to-cyan-50\/15 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/20,
+html.dark .to-sky-50\/20,
+html.dark .to-indigo-50\/20,
+html.dark .to-cyan-50\/20 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/25,
+html.dark .to-sky-50\/25,
+html.dark .to-indigo-50\/25,
+html.dark .to-cyan-50\/25 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/35,
+html.dark .to-sky-50\/35,
+html.dark .to-indigo-50\/35,
+html.dark .to-cyan-50\/35 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/45,
+html.dark .to-sky-50\/45,
+html.dark .to-indigo-50\/45,
+html.dark .to-cyan-50\/45 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/55,
+html.dark .to-sky-50\/55,
+html.dark .to-indigo-50\/55,
+html.dark .to-cyan-50\/55 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/65,
+html.dark .to-sky-50\/65,
+html.dark .to-indigo-50\/65,
+html.dark .to-cyan-50\/65 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/75,
+html.dark .to-sky-50\/75,
+html.dark .to-indigo-50\/75,
+html.dark .to-cyan-50\/75 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/85,
+html.dark .to-sky-50\/85,
+html.dark .to-indigo-50\/85,
+html.dark .to-cyan-50\/85 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/95,
+html.dark .to-sky-50\/95,
+html.dark .to-indigo-50\/95,
+html.dark .to-cyan-50\/95 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-50\/100,
+html.dark .to-sky-50\/100,
+html.dark .to-indigo-50\/100,
+html.dark .to-cyan-50\/100 { --tw-gradient-to: #0c1e36 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/10,
+html.dark .to-sky-100\/10,
+html.dark .to-indigo-100\/10,
+html.dark .to-cyan-100\/10 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/15,
+html.dark .to-sky-100\/15,
+html.dark .to-indigo-100\/15,
+html.dark .to-cyan-100\/15 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/20,
+html.dark .to-sky-100\/20,
+html.dark .to-indigo-100\/20,
+html.dark .to-cyan-100\/20 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/25,
+html.dark .to-sky-100\/25,
+html.dark .to-indigo-100\/25,
+html.dark .to-cyan-100\/25 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/35,
+html.dark .to-sky-100\/35,
+html.dark .to-indigo-100\/35,
+html.dark .to-cyan-100\/35 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/45,
+html.dark .to-sky-100\/45,
+html.dark .to-indigo-100\/45,
+html.dark .to-cyan-100\/45 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/55,
+html.dark .to-sky-100\/55,
+html.dark .to-indigo-100\/55,
+html.dark .to-cyan-100\/55 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/65,
+html.dark .to-sky-100\/65,
+html.dark .to-indigo-100\/65,
+html.dark .to-cyan-100\/65 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/75,
+html.dark .to-sky-100\/75,
+html.dark .to-indigo-100\/75,
+html.dark .to-cyan-100\/75 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/85,
+html.dark .to-sky-100\/85,
+html.dark .to-indigo-100\/85,
+html.dark .to-cyan-100\/85 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/95,
+html.dark .to-sky-100\/95,
+html.dark .to-indigo-100\/95,
+html.dark .to-cyan-100\/95 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-blue-100\/100,
+html.dark .to-sky-100\/100,
+html.dark .to-indigo-100\/100,
+html.dark .to-cyan-100\/100 { --tw-gradient-to: #142e50 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/10,
+html.dark .to-green-50\/10 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/15,
+html.dark .to-green-50\/15 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/20,
+html.dark .to-green-50\/20 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/25,
+html.dark .to-green-50\/25 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/35,
+html.dark .to-green-50\/35 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/45,
+html.dark .to-green-50\/45 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/55,
+html.dark .to-green-50\/55 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/65,
+html.dark .to-green-50\/65 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/75,
+html.dark .to-green-50\/75 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/85,
+html.dark .to-green-50\/85 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/95,
+html.dark .to-green-50\/95 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-50\/100,
+html.dark .to-green-50\/100 { --tw-gradient-to: #072517 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/10,
+html.dark .to-green-100\/10 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/15,
+html.dark .to-green-100\/15 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/20,
+html.dark .to-green-100\/20 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/25,
+html.dark .to-green-100\/25 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/35,
+html.dark .to-green-100\/35 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/45,
+html.dark .to-green-100\/45 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/55,
+html.dark .to-green-100\/55 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/65,
+html.dark .to-green-100\/65 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/75,
+html.dark .to-green-100\/75 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/85,
+html.dark .to-green-100\/85 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/95,
+html.dark .to-green-100\/95 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-emerald-100\/100,
+html.dark .to-green-100\/100 { --tw-gradient-to: #0d3824 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/10 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/15 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/20 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/25 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/35 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/45 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/55 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/65 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/75 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/85 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/95 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-50\/100 { --tw-gradient-to: #0a2524 var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/10 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/15 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/20 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/25 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/35 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/45 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/55 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/65 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/75 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/85 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/95 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-teal-100\/100 { --tw-gradient-to: #123d3b var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/10,
+html.dark .to-rose-50\/10 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/15,
+html.dark .to-rose-50\/15 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/20,
+html.dark .to-rose-50\/20 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/25,
+html.dark .to-rose-50\/25 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/35,
+html.dark .to-rose-50\/35 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/45,
+html.dark .to-rose-50\/45 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/55,
+html.dark .to-rose-50\/55 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/65,
+html.dark .to-rose-50\/65 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/75,
+html.dark .to-rose-50\/75 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/85,
+html.dark .to-rose-50\/85 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/95,
+html.dark .to-rose-50\/95 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-50\/100,
+html.dark .to-rose-50\/100 { --tw-gradient-to: #2d0e17 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/10,
+html.dark .to-rose-100\/10 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/15,
+html.dark .to-rose-100\/15 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/20,
+html.dark .to-rose-100\/20 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/25,
+html.dark .to-rose-100\/25 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/35,
+html.dark .to-rose-100\/35 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/45,
+html.dark .to-rose-100\/45 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/55,
+html.dark .to-rose-100\/55 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/65,
+html.dark .to-rose-100\/65 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/75,
+html.dark .to-rose-100\/75 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/85,
+html.dark .to-rose-100\/85 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/95,
+html.dark .to-rose-100\/95 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-red-100\/100,
+html.dark .to-rose-100\/100 { --tw-gradient-to: #451522 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/10,
+html.dark .to-orange-50\/10,
+html.dark .to-yellow-50\/10 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/15,
+html.dark .to-orange-50\/15,
+html.dark .to-yellow-50\/15 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/20,
+html.dark .to-orange-50\/20,
+html.dark .to-yellow-50\/20 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/25,
+html.dark .to-orange-50\/25,
+html.dark .to-yellow-50\/25 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/35,
+html.dark .to-orange-50\/35,
+html.dark .to-yellow-50\/35 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/45,
+html.dark .to-orange-50\/45,
+html.dark .to-yellow-50\/45 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/55,
+html.dark .to-orange-50\/55,
+html.dark .to-yellow-50\/55 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/65,
+html.dark .to-orange-50\/65,
+html.dark .to-yellow-50\/65 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/75,
+html.dark .to-orange-50\/75,
+html.dark .to-yellow-50\/75 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/85,
+html.dark .to-orange-50\/85,
+html.dark .to-yellow-50\/85 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/95,
+html.dark .to-orange-50\/95,
+html.dark .to-yellow-50\/95 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-50\/100,
+html.dark .to-orange-50\/100,
+html.dark .to-yellow-50\/100 { --tw-gradient-to: #2b1b06 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/10,
+html.dark .to-orange-100\/10,
+html.dark .to-yellow-100\/10 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/15,
+html.dark .to-orange-100\/15,
+html.dark .to-yellow-100\/15 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/20,
+html.dark .to-orange-100\/20,
+html.dark .to-yellow-100\/20 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/25,
+html.dark .to-orange-100\/25,
+html.dark .to-yellow-100\/25 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/35,
+html.dark .to-orange-100\/35,
+html.dark .to-yellow-100\/35 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/45,
+html.dark .to-orange-100\/45,
+html.dark .to-yellow-100\/45 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/55,
+html.dark .to-orange-100\/55,
+html.dark .to-yellow-100\/55 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/65,
+html.dark .to-orange-100\/65,
+html.dark .to-yellow-100\/65 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/75,
+html.dark .to-orange-100\/75,
+html.dark .to-yellow-100\/75 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/85,
+html.dark .to-orange-100\/85,
+html.dark .to-yellow-100\/85 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/95,
+html.dark .to-orange-100\/95,
+html.dark .to-yellow-100\/95 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-amber-100\/100,
+html.dark .to-orange-100\/100,
+html.dark .to-yellow-100\/100 { --tw-gradient-to: #422a09 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/10,
+html.dark .to-purple-50\/10,
+html.dark .to-fuchsia-50\/10 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/15,
+html.dark .to-purple-50\/15,
+html.dark .to-fuchsia-50\/15 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/20,
+html.dark .to-purple-50\/20,
+html.dark .to-fuchsia-50\/20 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/25,
+html.dark .to-purple-50\/25,
+html.dark .to-fuchsia-50\/25 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/35,
+html.dark .to-purple-50\/35,
+html.dark .to-fuchsia-50\/35 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/45,
+html.dark .to-purple-50\/45,
+html.dark .to-fuchsia-50\/45 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/55,
+html.dark .to-purple-50\/55,
+html.dark .to-fuchsia-50\/55 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/65,
+html.dark .to-purple-50\/65,
+html.dark .to-fuchsia-50\/65 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/75,
+html.dark .to-purple-50\/75,
+html.dark .to-fuchsia-50\/75 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/85,
+html.dark .to-purple-50\/85,
+html.dark .to-fuchsia-50\/85 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/95,
+html.dark .to-purple-50\/95,
+html.dark .to-fuchsia-50\/95 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-50\/100,
+html.dark .to-purple-50\/100,
+html.dark .to-fuchsia-50\/100 { --tw-gradient-to: #1d1236 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/10,
+html.dark .to-purple-100\/10,
+html.dark .to-fuchsia-100\/10 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/15,
+html.dark .to-purple-100\/15,
+html.dark .to-fuchsia-100\/15 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/20,
+html.dark .to-purple-100\/20,
+html.dark .to-fuchsia-100\/20 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/25,
+html.dark .to-purple-100\/25,
+html.dark .to-fuchsia-100\/25 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/35,
+html.dark .to-purple-100\/35,
+html.dark .to-fuchsia-100\/35 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/45,
+html.dark .to-purple-100\/45,
+html.dark .to-fuchsia-100\/45 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/55,
+html.dark .to-purple-100\/55,
+html.dark .to-fuchsia-100\/55 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/65,
+html.dark .to-purple-100\/65,
+html.dark .to-fuchsia-100\/65 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/75,
+html.dark .to-purple-100\/75,
+html.dark .to-fuchsia-100\/75 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/85,
+html.dark .to-purple-100\/85,
+html.dark .to-fuchsia-100\/85 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/95,
+html.dark .to-purple-100\/95,
+html.dark .to-fuchsia-100\/95 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-violet-100\/100,
+html.dark .to-purple-100\/100,
+html.dark .to-fuchsia-100\/100 { --tw-gradient-to: #2e1c55 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/10 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/15 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/20 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/25 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/35 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/45 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/55 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/65 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/75 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/85 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/95 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-50\/100 { --tw-gradient-to: #3a1c2c var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/10 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/15 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/20 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/25 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/35 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/45 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/55 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/65 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/75 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/85 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/95 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .to-pink-100\/100 { --tw-gradient-to: #4a2436 var(--tw-gradient-to-position) !important; }
+html.dark .bg-white\/10 { background-color: #101827 !important; }
+html.dark .bg-white\/15 { background-color: #101827 !important; }
+html.dark .bg-white\/20 { background-color: #101827 !important; }
+html.dark .bg-white\/25 { background-color: #101827 !important; }
+html.dark .bg-white\/35 { background-color: #101827 !important; }
+html.dark .bg-white\/45 { background-color: #101827 !important; }
+html.dark .bg-white\/55 { background-color: #101827 !important; }
+html.dark .bg-white\/65 { background-color: #101827 !important; }
+html.dark .bg-white\/100 { background-color: #101827 !important; }
+html.dark .from-white\/10 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/15 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/20 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/25 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/35 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/45 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/55 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/65 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/75 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/85 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/95 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .from-white\/100 { --tw-gradient-from: #101827 var(--tw-gradient-from-position) !important; }
+html.dark .to-white\/10 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/15 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/20 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/25 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/35 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/45 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/55 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/65 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/75 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/85 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/95 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+html.dark .to-white\/100 { --tw-gradient-to: #101827 var(--tw-gradient-to-position) !important; }
+
+/* ============================================================================
+   v9.8 MISSION BADGE — StatusBadge/PriorityBadge (Semua Misi, Dashboard Misi)
+   nerapin bg/border terang inline dari MISSION_STATUS_META. Dengan className
+   "mission-badge", di dark mode bg & border dibuat tint dari warna teksnya
+   sendiri (currentColor) → tetap berwarna per-status tapi gelap, teks tetap.
+   ========================================================================== */
+html.dark .mission-badge {
+  background-color: color-mix(in srgb, currentColor 16%, transparent) !important;
+  border-color: color-mix(in srgb, currentColor 34%, transparent) !important;
+}
+/* CC Reports gap fix: hover gray-50 opacity 70 + ring gray 100 and 900/5 */
+html.dark .hover\:bg-gray-50\/70:hover { background-color: rgba(255,255,255,.05) !important; }
+html.dark .ring-gray-100 { --tw-ring-color: #1e293b; }
+html.dark .ring-gray-900\/5 { --tw-ring-color: rgba(255,255,255,.06); }
+/* ChatBarBackground: hover baris anggota jadi gelap (bukan indigo-50 putih) */
+html.dark .hover\:bg-indigo-50:hover { background-color: rgba(99,102,241,0.12) !important; }
+/* Responsive-hover (lg:hover) & active variants yang lolos safety-net hover biasa.
+   Dipakai baris Daftar Transaksi Cashflow Pribadi (lg:hover:bg-slate-50 → putih saat hover di desktop). */
+@media (min-width: 1024px) {
+  html.dark .lg\:hover\:bg-slate-50:hover,
+  html.dark .lg\:hover\:bg-gray-50:hover,
+  html.dark .lg\:hover\:bg-slate-100:hover,
+  html.dark .lg\:hover\:bg-gray-100:hover { background-color: #182335 !important; }
+}
+html.dark .active\:bg-slate-50:active,
+html.dark .active\:bg-gray-50:active { background-color: #182335 !important; }
+/* Tab bar Absensi: hover:bg-gray-100/70 (pill tab non-aktif) → gelap, bukan putih */
+html.dark .hover\:bg-gray-100\/70:hover,
+html.dark .hover\:bg-slate-100\/70:hover { background-color: #202d42 !important; }
+
+/* Zebra tabel bentuk arbitrary [&_tbody_tr:nth-child(even)]:bg-slate-50/40 (Drive) → gelap */
+html.dark .\[\&_tbody_tr\:nth-child\(even\)\]\:bg-slate-50\/40 tbody tr:nth-child(even) {
+  background-color: rgba(255,255,255,0.03) !important;
+}
+html.dark .via-red-50\/60 { --tw-gradient-via: #2d0e17 var(--tw-gradient-via-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+/* Hover baris tabel Riwayat Laporan Awareness (hover:bg-violet-50/40) → gelap, bukan putih */
+html.dark .hover\:bg-violet-50\/40:hover { background-color: rgba(139,92,246,0.12) !important; }
+/* Opsi dropdown yang di-hover (Toko/Platform/Akun/Merk di Tambah Laporan Awareness) → gelap, bukan putih */
+html.dark .hover\:bg-violet-50:hover { background-color: rgba(139,92,246,0.14) !important; }
+/* Kartu folder/file Drive — hover gradient (hover:from-indigo-50/50 hover:to-white) → gelap, bukan putih */
+html.dark .hover\:from-indigo-50\/50:hover,
+html.dark .hover\:from-blue-50\/50:hover,
+html.dark .hover\:from-sky-50\/50:hover   { --tw-gradient-from: #0c1e36 var(--tw-gradient-from-position) !important; }
+html.dark .hover\:to-white:hover          { --tw-gradient-to:   #101827 var(--tw-gradient-to-position) !important; }
+html.dark .hover\:border-indigo-300:hover { border-color: #1a3c6c !important; }
