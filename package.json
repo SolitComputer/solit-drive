@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.105.4",
+    "jose": "^6.2.3",
     "next": "16.3.2",
     "next-themes": "^0.4.6",
     "react": "^19.2.4",
