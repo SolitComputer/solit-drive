@@ -80,16 +80,24 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isApi = pathname.startsWith("/api/");
 
-  // Path publik (login page + API login/logout/me) — bypass semua gate.
-  // Kalau user sudah login & buka /login, biarkan — halaman login sendiri
-  // yang akan auto-redirect ke "/" (lihat src/app/login/page.tsx).
-  if (isPublicPath(pathname)) {
-    return NextResponse.next();
-  }
-
-  // Anti-spoof: header identitas dari client dibuang, sumber identitas cuma JWT
+  // ⚠️ Anti-spoof identitas — DULUAN, SEBELUM early-return apa pun.
+  // Dulu header identitas (x-user-*) cuma dibuang pada jalur bertoken; jalur
+  // publik meneruskan header apa adanya sehingga attacker bisa curl ke
+  // /api/auth/me (atau path publik lain) sambil kirim `x-user-id: <admin>` dan
+  // route yang trust header itu akan ke-impersonate. Sekarang headers client
+  // dibersihkan untuk SEMUA request (termasuk path publik) sebelum apa pun
+  // di-return. Sumber identitas tetap satu: cookie JWT `token`.
   const requestHeaders = new Headers(request.headers);
   for (const h of IDENTITY_HEADERS) requestHeaders.delete(h);
+
+  // Path publik (login page + API login/logout/me) — bypass gate token,
+  // tapi tetap pakai request yang headernya sudah dibersihkan.
+  // `/api/auth/me` sendiri verifikasi cookie `token` dari dalam
+  // (lihat src/app/api/auth/me/route.ts → getCurrentUser), jadi tanpa
+  // token valid akan balas 401; ia tidak pernah membaca x-user-*.
+  if (isPublicPath(pathname)) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
 
   const token = request.cookies.get("token")?.value;
   if (!token) return isApi ? unauthorized("Unauthorized") : toDriveLogin(request);
