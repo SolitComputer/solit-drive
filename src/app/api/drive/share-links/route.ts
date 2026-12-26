@@ -33,7 +33,7 @@ async function postHandler(req: NextRequest, _ctx: any, user: AuthUser) {
 
   return NextResponse.json({
     success: true, token: data.token,
-    path: `/dashboard/drive/s/${data.token}`, // link internal (wajib login)
+        path: `/s/${data.token}`, // link internal (wajib login) — alamat Solit Drive
     permission: data.permission, expires_at: data.expires_at,
   });
 }
