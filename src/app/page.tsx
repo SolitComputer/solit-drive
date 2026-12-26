@@ -2,7 +2,7 @@
 import { Suspense } from "react";
 import DriveClient from "./DriveClient";
 
-export const metadata = { title: "Drive — Solit POS" };
+export const metadata = { title: "Solit Drive" };
 
 // Suspense wajib: DriveClient pakai useSearchParams (hindari error build CSR bailout).
 export default function Page() {

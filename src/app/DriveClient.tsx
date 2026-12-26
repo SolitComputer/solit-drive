@@ -61,6 +61,11 @@ export default function DriveClient() {
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [typeMenuOpen, setTypeMenuOpen] = useState(false);
 
+  // ── UX Drive pribadi: drag-drop & FAB HP ──
+  const [dragOver, setDragOver] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+
   // ── Drive Divisi ──
   const [divisions, setDivisions] = useState<DriveDivision[]>([]);
   const [divView, setDivView] = useState<{ id: string; name: string; canEdit: boolean; canManage: boolean } | null>(null);
@@ -658,24 +663,50 @@ export default function DriveClient() {
     .filter((u) => !u.name.includes("(Ex ") && !u.role?.startsWith("EX_"))
     .filter((u) => (homeQuery ? u.name.toLowerCase().includes(homeQuery) : true));
 
-  const driveCard = (u: AdminUser, showUsage: boolean) => {
+  const driveCard = (u: AdminUser, showUsage: boolean, highlight?: boolean) => {
     const initial = u.name.charAt(0).toUpperCase();
+    const hasQuota = showUsage && Number(u.max_bytes) > 0;
+    const pct = hasQuota ? Math.min(100, Math.round((Number(u.used_bytes) / Number(u.max_bytes)) * 100)) : 0;
+    const warn = pct >= 90;
     return (
       <button
         key={u.id}
         onClick={() => enterDrive(u.id)}
-        className="group flex items-center gap-3.5 bg-white border border-slate-200/80 rounded-2xl p-4 hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-500/10 transition-all duration-200 text-left"
+        aria-label={`Buka drive ${u.name}`}
+        className={`group flex min-h-[80px] flex-col gap-3 rounded-2xl border p-4 text-left transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
+          highlight
+            ? "border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-violet-50/40 hover:border-indigo-400 hover:shadow-md hover:shadow-indigo-500/15 dark:border-indigo-500/30 dark:from-indigo-500/10 dark:via-slate-900 dark:to-violet-500/10 dark:hover:border-indigo-400/60"
+            : "border-slate-200/80 bg-white hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-500/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40"
+        }`}
       >
-        <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center flex-shrink-0 text-white font-bold text-sm shadow-sm shadow-indigo-500/30 group-hover:scale-105 transition-transform duration-200">
-          {initial}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-slate-800 truncate group-hover:text-indigo-700 transition-colors">{u.name}</span>
-          <span className="block text-[11px] text-slate-400 mt-0.5">
-            {showUsage && u.max_bytes ? `${formatBytes(Number(u.used_bytes))} / ${formatBytes(Number(u.max_bytes))}` : "Folder pribadi"}
+        <span className="flex items-center gap-3.5">
+          <span aria-hidden="true" className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-bold text-white shadow-sm shadow-indigo-500/30 transition-transform duration-200 group-hover:scale-105">
+            {initial}
           </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-slate-800 transition-colors group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-indigo-300">
+              {u.name}
+            </span>
+            <span className="mt-0.5 block text-[11px] text-slate-400 dark:text-slate-500">
+              {hasQuota ? `${formatBytes(Number(u.used_bytes))} / ${formatBytes(Number(u.max_bytes))}` : "Folder pribadi"}
+            </span>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-shrink-0 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 dark:text-slate-500"><path d="M9 18l6-6-6-6" /></svg>
         </span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"><path d="M9 18l6-6-6-6" /></svg>
+        {hasQuota && (
+          <span className="block">
+            <span className="flex items-center justify-between">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Penyimpanan</span>
+              <span className={`text-[11px] font-bold ${warn ? "text-rose-600 dark:text-rose-400" : "text-indigo-700 dark:text-indigo-300"}`}>{pct}%</span>
+            </span>
+            <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <span
+                className={`block h-full rounded-full transition-all duration-500 ${warn ? "bg-gradient-to-r from-rose-400 to-rose-600" : "bg-gradient-to-r from-indigo-500 to-violet-500"}`}
+                style={{ width: `${pct}%` }}
+              />
+            </span>
+          </span>
+        )}
       </button>
     );
   };
@@ -818,150 +849,198 @@ export default function DriveClient() {
           ) : !entered ? (
             /* ───────────────── BERANDA (kartu drive) ───────────────── */
             <>
-              <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 rounded-2xl p-6 sm:p-8 shadow-lg shadow-indigo-500/20">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3" />
-                <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/3" />
-                <div className="relative flex items-center gap-4">
-                  <span className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 shadow-inner">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M13 2v7h7" /></svg>
+              {/* Banner */}
+              <section
+                aria-labelledby="sd-banner-title"
+                className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 p-5 shadow-lg shadow-indigo-500/20 sm:p-8"
+              >
+                <div aria-hidden="true" className="absolute -right-10 -top-24 h-64 w-64 rounded-full bg-white/5" />
+                <div aria-hidden="true" className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-white/5" />
+                <div className="relative flex items-center gap-3 sm:gap-4">
+                  <span aria-hidden="true" className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-2xl bg-white/15 shadow-inner backdrop-blur-sm sm:h-14 sm:w-14">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    </svg>
                   </span>
-                  <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Drive Solit</h1>
-                    <p className="text-indigo-200 text-sm mt-1">Kelola semua file &amp; dokumen di satu tempat</p>
+                  <div className="min-w-0">
+                    <h1 id="sd-banner-title" className="truncate text-xl font-bold tracking-tight text-white sm:text-3xl">
+                      Halo, {me?.name?.split(" ")[0] ?? "Tim Solit"}
+                    </h1>
+                    <p className="mt-0.5 text-xs text-indigo-100 sm:mt-1 sm:text-sm">Kelola semua file &amp; dokumen di satu tempat</p>
                   </div>
                 </div>
-              </div>
+              </section>
 
               {/* Tab: Drive vs Dibagikan kepada saya */}
-              <div className="flex gap-1.5 bg-slate-100/80 p-1 rounded-xl w-fit">
-                <button onClick={() => setHomeTab("drive")} className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${homeTab === "drive" ? "bg-white text-indigo-700 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>Drive</button>
-                <button onClick={() => setHomeTab("shared")} className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${homeTab === "shared" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-                  Dibagikan kepada saya{sharedFolders.length + sharedFiles.length > 0 ? ` (${sharedFolders.length + sharedFiles.length})` : ""}
+              <div role="tablist" aria-label="Tab beranda" className="flex w-full gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800/70 sm:w-fit">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={homeTab === "drive"}
+                  onClick={() => setHomeTab("drive")}
+                  className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition-colors sm:flex-initial ${homeTab === "drive" ? "bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300" : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"}`}
+                >
+                  Drive
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={homeTab === "shared"}
+                  onClick={() => setHomeTab("shared")}
+                  className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition-colors sm:flex-initial ${homeTab === "shared" ? "bg-white text-emerald-700 shadow-sm dark:bg-slate-900 dark:text-emerald-300" : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"}`}
+                >
+                  Dibagikan{sharedFolders.length + sharedFiles.length > 0 ? ` · ${sharedFolders.length + sharedFiles.length}` : ""}
                 </button>
               </div>
 
               {homeTab === "drive" && isAdmin && (
                 <div className="relative max-w-md">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
                     <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
                   </svg>
                   <input
+                    type="search"
                     value={homeSearch}
                     onChange={(e) => setHomeSearch(e.target.value)}
                     placeholder="Cari nama karyawan…"
-                    className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200/80 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300 shadow-sm transition-all"
+                    aria-label="Cari karyawan"
+                    className="w-full rounded-xl border border-slate-200/80 bg-white py-2.5 pl-10 pr-4 text-sm shadow-sm outline-none transition-all focus:border-indigo-300 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
               )}
 
               {homeTab === "drive" && selfCard && (
-                <div>
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <span className="w-1 h-5 bg-gradient-to-b from-indigo-500 to-violet-500 rounded-full" />
-                    <p className="text-sm font-bold text-slate-800">Drive Kamu</p>
+                <section aria-labelledby="sd-sec-own">
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gradient-to-b from-indigo-500 to-violet-500" />
+                    <p id="sd-sec-own" className="text-sm font-bold text-slate-800 dark:text-slate-100">Drive Kamu</p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {driveCard(selfCard, isAdmin)}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {driveCard(selfCard, true, true)}
                   </div>
-                </div>
+                </section>
               )}
 
               {homeTab === "shared" && (
-                <div>
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <span className="w-1 h-5 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-full" />
-                    <p className="text-sm font-bold text-slate-800">Dibagikan kepada saya</p>
+                <section aria-labelledby="sd-sec-shared">
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-500 to-teal-500" />
+                    <p id="sd-sec-shared" className="text-sm font-bold text-slate-800 dark:text-slate-100">Dibagikan kepada saya</p>
                   </div>
                   {sharedFolders.length === 0 && sharedFiles.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-8 text-center">
-                      <p className="text-sm font-medium text-slate-500">Belum ada yang dibagikan ke kamu.</p>
-                      <p className="text-xs text-slate-400 mt-1">Folder atau file yang dibagikan rekan ke kamu bakal muncul di sini.</p>
+                    <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-8 text-center dark:border-slate-700 dark:bg-slate-900/40">
+                      <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" />
+                        </svg>
+                      </div>
+                      <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">Belum ada yang dibagikan</p>
+                      <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Folder atau file yang dibagikan rekan ke kamu bakal muncul di sini.</p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {sharedFolders.map((s) => (
-                        <button key={`sf-${s.id}`} onClick={() => openShared(s.owner_id, s.id)}
-                          className="group flex items-center gap-3.5 bg-white border border-slate-200/80 rounded-2xl p-4 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-500/10 transition-all duration-200 text-left">
-                          <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-sm shadow-emerald-500/30 group-hover:scale-105 transition-transform duration-200">
+                        <button
+                          key={`sf-${s.id}`}
+                          onClick={() => openShared(s.owner_id, s.id)}
+                          aria-label={`Buka folder ${s.name} dari ${s.owner_name}`}
+                          className="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 text-left transition-all duration-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-500/40"
+                        >
+                          <span aria-hidden="true" className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-sm shadow-emerald-500/30 transition-transform duration-200 group-hover:scale-105">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-slate-800 truncate group-hover:text-emerald-700 transition-colors">{s.name}</span>
-                            <span className="block text-[11px] text-slate-400 mt-0.5">dari {s.owner_name} · {s.permission === "edit" ? "Bisa edit" : "Bisa lihat"}</span>
+                            <span className="block truncate text-sm font-semibold text-slate-800 transition-colors group-hover:text-emerald-700 dark:text-slate-100 dark:group-hover:text-emerald-300">{s.name}</span>
+                            <span className="mt-0.5 block text-[11px] text-slate-400 dark:text-slate-500">dari {s.owner_name} · {s.permission === "edit" ? "Bisa edit" : "Bisa lihat"}</span>
                           </span>
                         </button>
                       ))}
                       {sharedFiles.map((s) => (
-                        <button key={`sx-${s.id}`} onClick={() => openSharedFile(s)}
-                          className="group flex items-center gap-3.5 bg-white border border-slate-200/80 rounded-2xl p-4 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-500/10 transition-all duration-200 text-left">
-                          <span className="w-11 h-11 rounded-xl bg-slate-50 flex items-center justify-center flex-shrink-0"><FileIcon mime={s.mime_type} /></span>
+                        <button
+                          key={`sx-${s.id}`}
+                          onClick={() => openSharedFile(s)}
+                          aria-label={`Buka file ${s.name}`}
+                          className="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 text-left transition-all duration-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-500/40"
+                        >
+                          <span aria-hidden="true" className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl bg-slate-50 dark:bg-slate-800"><FileIcon mime={s.mime_type} /></span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-slate-800 truncate">{s.name}</span>
-                            <span className="block text-[11px] text-slate-400 mt-0.5">dari {s.owner_name} · {formatBytes(Number(s.size_bytes))}</span>
+                            <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{s.name}</span>
+                            <span className="mt-0.5 block text-[11px] text-slate-400 dark:text-slate-500">dari {s.owner_name} · {formatBytes(Number(s.size_bytes))}</span>
                           </span>
                         </button>
                       ))}
                     </div>
                   )}
-                </div>
+                </section>
               )}
 
               {homeTab === "drive" && isAdmin && (
-                <div>
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <span className="w-1 h-5 bg-gradient-to-b from-indigo-500 to-violet-500 rounded-full" />
-                    <p className="text-sm font-bold text-slate-800">Drive Karyawan</p>
+                <section aria-labelledby="sd-sec-emp">
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gradient-to-b from-indigo-500 to-violet-500" />
+                    <p id="sd-sec-emp" className="text-sm font-bold text-slate-800 dark:text-slate-100">Drive Karyawan</p>
+                    {otherFiltered.length > 0 && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">{otherFiltered.length}</span>}
                   </div>
                   {adminUsers.length === 0 ? (
-                    <p className="text-sm text-slate-400">Memuat…</p>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                          <div className="h-11 w-11 flex-shrink-0 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+                          <div className="flex-1 space-y-2">
+                            <div className="h-3 w-3/4 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                            <div className="h-2.5 w-1/2 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   ) : otherFiltered.length === 0 ? (
-                    <p className="text-sm text-slate-400">Tidak ada karyawan yang cocok dengan "{homeSearch}".</p>
+                    <p className="text-sm text-slate-400 dark:text-slate-500">Tidak ada karyawan yang cocok dengan &ldquo;{homeSearch}&rdquo;.</p>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {otherFiltered.map((u) => driveCard(u, true))}
                     </div>
                   )}
-                </div>
+                </section>
               )}
 
               {homeTab === "drive" && divisions.length > 0 && (
-                <div>
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <span className="w-1 h-5 bg-gradient-to-b from-violet-500 to-purple-500 rounded-full" />
-                    <p className="text-sm font-bold text-slate-800">Drive Divisi</p>
+                <section aria-labelledby="sd-sec-div">
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gradient-to-b from-violet-500 to-purple-500" />
+                    <p id="sd-sec-div" className="text-sm font-bold text-slate-800 dark:text-slate-100">Drive Divisi</p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {divisions.map((d) => (
-                      <div key={d.id} className="group relative flex items-center gap-3 bg-white border border-slate-200/80 rounded-2xl p-4 hover:border-violet-300 hover:shadow-md hover:shadow-violet-500/10 transition-all duration-200">
-                        <button onClick={() => enterDivision(d)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
-                          <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center flex-shrink-0 shadow-sm shadow-violet-500/30 group-hover:scale-105 transition-transform duration-200">
+                      <div key={d.id} className="group relative flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 transition-all duration-200 hover:border-violet-300 hover:shadow-md hover:shadow-violet-500/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-violet-500/40">
+                        <button onClick={() => enterDivision(d)} aria-label={`Buka drive divisi ${d.name}`} className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500">
+                          <span aria-hidden="true" className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-500 shadow-sm shadow-violet-500/30 transition-transform duration-200 group-hover:scale-105">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><circle cx="12" cy="13" r="2.5" /></svg>
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-slate-800 truncate group-hover:text-violet-700 transition-colors">Drive {d.name}</span>
-                            <span className="block text-[11px] text-slate-400 mt-0.5">Divisi{d.can_manage ? " · Kelola" : ""}</span>
+                            <span className="block truncate text-sm font-semibold text-slate-800 transition-colors group-hover:text-violet-700 dark:text-slate-100 dark:group-hover:text-violet-300">Drive {d.name}</span>
+                            <span className="mt-0.5 block text-[11px] text-slate-400 dark:text-slate-500">Divisi{d.can_manage ? " · Kelola" : ""}</span>
                           </span>
                         </button>
-                        <div className="flex items-center gap-1 flex-shrink-0">
-                          <button onClick={() => openDivInfo(d)} title="Info / video" className="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+                        <div className="flex flex-shrink-0 items-center gap-1">
+                          <button onClick={() => openDivInfo(d)} aria-label="Info / video" className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-violet-50 hover:text-violet-600 dark:hover:bg-violet-500/10 dark:hover:text-violet-300">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
                           </button>
                           {d.can_manage && (
-                            <button onClick={() => setAccessDiv({ id: d.id, name: d.name })} title="Atur akses" className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50">
-                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                            <button onClick={() => setAccessDiv({ id: d.id, name: d.name })} aria-label="Atur akses" className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-300">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
                             </button>
                           )}
                         </div>
                       </div>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
 
               {homeTab === "drive" && !selfCard && !isAdmin && divisions.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-8 text-center">
-                  <p className="text-sm font-medium text-slate-500">Belum ada Drive Divisi yang bisa kamu akses.</p>
-                  <p className="text-xs text-slate-400 mt-1">Minta Kepala Marketing memberi akses lewat tombol &quot;Atur Akses&quot;.</p>
+                <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-8 text-center dark:border-slate-700 dark:bg-slate-900/40">
+                  <p className="text-sm font-medium text-slate-500 dark:text-slate-300">Belum ada Drive Divisi yang bisa kamu akses.</p>
+                  <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Minta Kepala Marketing memberi akses lewat tombol &quot;Atur Akses&quot;.</p>
                 </div>
               )}
             </>
@@ -969,69 +1048,139 @@ export default function DriveClient() {
             /* ───────────────── ISI DRIVE ───────────────── */
             <>
               {/* Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center gap-2 min-w-0">
-                  <button onClick={goHome} className="p-2 rounded-xl text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 flex-shrink-0 transition-colors" title="Kembali ke beranda" aria-label="Kembali">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-2">
+                  <button
+                    onClick={goHome}
+                    aria-label="Kembali ke beranda"
+                    className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl text-slate-500 transition-colors hover:bg-indigo-50 hover:text-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-slate-400 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-300"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
                   </button>
-                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
+                  <h1 className="truncate text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
                     {isOwnDrive ? "Drive Saya" : `Drive ${ownerName}`}
                   </h1>
                 </div>
                 {(isOwnDrive || canEdit) && (
-                  <div className="flex gap-2">
-                    <button onClick={createFolder} className="px-3 py-2 text-sm font-medium bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition whitespace-nowrap">+ Folder</button>
-                    <button onClick={onPickFiles} className="px-4 py-2 text-sm font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-lg hover:from-indigo-700 hover:to-violet-700 transition-all shadow-sm shadow-indigo-500/25 whitespace-nowrap">Upload</button>
+                  <div className="hidden gap-2 sm:flex">
+                    <button
+                      onClick={createFolder}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M12 11v4M10 13h4" /></svg>
+                      Folder Baru
+                    </button>
+                    <button
+                      onClick={onPickFiles}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 transition-all hover:from-indigo-700 hover:to-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                      Upload
+                    </button>
                   </div>
                 )}
               </div>
 
               {/* Storage bar */}
               {quota && (
-                <div className="bg-gradient-to-r from-white to-indigo-50/40 rounded-2xl p-4 shadow-sm border border-slate-200/80">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>
-                      <p className="text-sm font-semibold text-slate-900">Penyimpanan</p>
+                <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-indigo-50/30 to-violet-50/20 p-4 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-500/5">
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Penyimpanan</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{formatBytes(quota.used)} dari {formatBytes(quota.max)}</p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-slate-500">{formatBytes(quota.used)} / {formatBytes(quota.max)}</span>
+                    <div className="flex flex-shrink-0 items-center gap-2">
+                      <span className={`text-sm font-bold ${nearFull ? "text-rose-600 dark:text-rose-400" : "text-indigo-700 dark:text-indigo-300"}`}>{quota.percent}%</span>
                       {isAdmin && (
                         <button
                           onClick={() => setQuotaModal({ userId: viewOwnerId, name: ownerName, currentGb: Math.round(quota.max / 1024 ** 3) })}
-                          className="text-xs font-semibold text-indigo-600 hover:underline"
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-indigo-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-slate-800"
                         >Atur Kuota</button>
                       )}
                     </div>
                   </div>
-                  <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className={`h-full rounded-full transition-all duration-500 ${nearFull ? "bg-gradient-to-r from-rose-400 to-rose-600" : "bg-gradient-to-r from-indigo-500 to-violet-500"}`} style={{ width: `${Math.min(100, quota.percent)}%` }} />
+                  <div className="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.min(100, quota.percent)}
+                      className={`h-full rounded-full transition-all duration-500 ${nearFull ? "bg-gradient-to-r from-rose-400 to-rose-600" : "bg-gradient-to-r from-indigo-500 to-violet-500"}`}
+                      style={{ width: `${Math.min(100, quota.percent)}%` }}
+                    />
                   </div>
                   {nearFull && (
-                    <p className="text-[11px] text-rose-600 font-medium mt-2">
-                      ⚠️ Penyimpanan hampir penuh ({quota.percent}% terpakai). Hapus file lama atau minta admin menambah kuota.
+                    <p className="mt-2 flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                      Penyimpanan hampir penuh ({quota.percent}% terpakai). Hapus file lama atau minta admin menambah kuota.
                     </p>
                   )}
                 </div>
               )}
 
+              {/* Breadcrumb */}
+              <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-100 bg-slate-50/80 px-2 py-2 text-sm dark:border-slate-800 dark:bg-slate-900/60 sm:px-3 sm:py-2.5">
+                <button onClick={goHome} className="rounded-lg px-2 py-1 font-medium text-slate-600 transition-all hover:bg-white hover:text-slate-900 hover:shadow-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">Beranda</button>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-slate-300 dark:text-slate-600"><path d="M9 18l6-6-6-6" /></svg>
+                <button onClick={() => goCrumb(null)} className="max-w-[40vw] truncate rounded-lg px-2 py-1 font-medium text-slate-600 transition-all hover:bg-white hover:text-slate-900 hover:shadow-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+                  {isOwnDrive ? "Drive Saya" : ownerName}
+                </button>
+                {breadcrumb.map((c, i) => (
+                  <span key={c.id} className="flex items-center gap-1">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-slate-300 dark:text-slate-600"><path d="M9 18l6-6-6-6" /></svg>
+                    <button
+                      onClick={() => goCrumb(c.id)}
+                      aria-current={i === breadcrumb.length - 1 ? "page" : undefined}
+                      className={`max-w-[40vw] truncate rounded-lg px-2 py-1 font-medium transition-all hover:bg-white hover:shadow-sm dark:hover:bg-slate-800 ${i === breadcrumb.length - 1 ? "bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white" : "text-slate-600 dark:text-slate-300"}`}
+                    >
+                      {c.name}
+                    </button>
+                  </span>
+                ))}
+              </nav>
+
               {/* Toolbar: filter jenis + urutkan + tampilan (ala Google Drive) */}
               {!loading && !locked && (folders.length > 0 || files.length > 0) && (
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <div className="relative">
-                      <button onClick={() => setTypeMenuOpen((v) => !v)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition ${typeFilter ? "bg-indigo-50 border-indigo-200 text-indigo-700" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
+                      <button
+                        onClick={() => setTypeMenuOpen((v) => !v)}
+                        aria-haspopup="menu"
+                        aria-expanded={typeMenuOpen}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${typeFilter ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
                         {typeFilter ? (TYPE_OPTIONS.find((t) => t.id === typeFilter)?.label ?? "Jenis") : "Jenis"}
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                       </button>
                       {typeMenuOpen && (
                         <>
-                          <div className="fixed inset-0 z-10" onClick={() => setTypeMenuOpen(false)} />
-                          <div className="absolute left-0 top-full mt-1 z-20 w-44 bg-white rounded-xl shadow-lg border border-slate-100 py-1 overflow-hidden">
+                          <div className="fixed inset-0 z-10" onClick={() => setTypeMenuOpen(false)} aria-hidden="true" />
+                          <div role="menu" className="absolute left-0 top-full z-20 mt-1 w-48 overflow-hidden rounded-xl border border-slate-100 bg-white py-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 sd-anim-pop-in">
+                            <button
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={!typeFilter}
+                              onClick={() => { setTypeFilter(""); setTypeMenuOpen(false); }}
+                              className={`w-full px-3 py-2 text-left text-sm transition-colors hover:bg-indigo-50 dark:hover:bg-indigo-500/10 ${!typeFilter ? "bg-indigo-50/50 font-semibold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300" : "text-slate-700 dark:text-slate-200"}`}
+                            >
+                              Semua
+                            </button>
                             {TYPE_OPTIONS.map((t) => (
-                              <button key={t.id} onClick={() => { setTypeFilter(t.id); setTypeMenuOpen(false); }}
-                                className={`w-full text-left px-3 py-2 text-sm hover:bg-indigo-50 ${typeFilter === t.id ? "text-indigo-700 font-semibold bg-indigo-50/50" : "text-slate-700"}`}>
+                              <button
+                                key={t.id}
+                                type="button"
+                                role="menuitemradio"
+                                aria-checked={typeFilter === t.id}
+                                onClick={() => { setTypeFilter(t.id); setTypeMenuOpen(false); }}
+                                className={`w-full px-3 py-2 text-left text-sm transition-colors hover:bg-indigo-50 dark:hover:bg-indigo-500/10 ${typeFilter === t.id ? "bg-indigo-50/50 font-semibold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300" : "text-slate-700 dark:text-slate-200"}`}
+                              >
                                 {t.label}
                               </button>
                             ))}
@@ -1039,102 +1188,168 @@ export default function DriveClient() {
                         </>
                       )}
                     </div>
-                    <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "name" | "date" | "size")}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 outline-none hover:bg-slate-50 cursor-pointer">
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as "name" | "date" | "size")}
+                      aria-label="Urutkan berdasarkan"
+                      className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
                       <option value="name">Nama</option>
                       <option value="date">Tanggal</option>
                       <option value="size">Ukuran</option>
                     </select>
-                    <button onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))} title={sortDir === "asc" ? "Urutan naik" : "Urutan turun"}
-                      className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={sortDir === "asc" ? "" : "rotate-180"}><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+                    <button
+                      onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+                      title={sortDir === "asc" ? "Urutan naik" : "Urutan turun"}
+                      aria-label={sortDir === "asc" ? "Urutan naik" : "Urutan turun"}
+                      className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={sortDir === "asc" ? "" : "rotate-180"}><path d="M12 19V5M5 12l7-7 7 7" /></svg>
                     </button>
                     {typeFilter && (
-                      <button onClick={() => setTypeFilter("")} className="px-2 py-1 text-xs font-semibold text-indigo-600 hover:underline">Hapus filter</button>
+                      <button onClick={() => setTypeFilter("")} className="rounded-lg px-2 py-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-300">Hapus filter</button>
                     )}
-                    <button onClick={() => setDetail({ scope: "folder" })} title="Aktivitas & detail folder" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+                    <button
+                      onClick={() => setDetail({ scope: "folder" })}
+                      title="Aktivitas & detail folder"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
                       Aktivitas
                     </button>
                   </div>
-                  <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-lg flex-shrink-0">
-                    <button onClick={() => setDriveViewMode("list")} title="Tampilan daftar" aria-label="Tampilan daftar" className={`p-1.5 rounded-md transition ${driveViewMode === "list" ? "bg-white text-indigo-700 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+                  <div role="group" aria-label="Tampilan" className="flex flex-shrink-0 items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800/70">
+                    <button
+                      onClick={() => setDriveViewMode("list")}
+                      aria-pressed={driveViewMode === "list"}
+                      aria-label="Tampilan daftar"
+                      className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${driveViewMode === "list" ? "bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300" : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"}`}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
                     </button>
-                    <button onClick={() => setDriveViewMode("grid")} title="Tampilan grid" aria-label="Tampilan grid" className={`p-1.5 rounded-md transition ${driveViewMode === "grid" ? "bg-white text-indigo-700 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></svg>
+                    <button
+                      onClick={() => setDriveViewMode("grid")}
+                      aria-pressed={driveViewMode === "grid"}
+                      aria-label="Tampilan grid"
+                      className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${driveViewMode === "grid" ? "bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300" : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"}`}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></svg>
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* Breadcrumb */}
-              <div className="flex items-center gap-1 text-sm flex-wrap bg-slate-50/80 rounded-xl px-3 py-2.5 border border-slate-100">
-                <button onClick={goHome} className="px-2 py-1 rounded-lg text-slate-600 hover:bg-white hover:shadow-sm font-medium transition-all">Beranda</button>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-                <button onClick={() => goCrumb(null)} className="px-2 py-1 rounded-lg text-slate-600 hover:bg-white hover:shadow-sm font-medium truncate max-w-[40vw] transition-all">
-                  {isOwnDrive ? "Drive Saya" : ownerName}
-                </button>
-                {breadcrumb.map((c) => (
-                  <span key={c.id} className="flex items-center gap-1">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-                    <button onClick={() => goCrumb(c.id)} className="px-2 py-1 rounded-lg text-slate-600 hover:bg-white hover:shadow-sm font-medium truncate max-w-[40vw] transition-all">{c.name}</button>
-                  </span>
-                ))}
-              </div>
-
-              {/* Uploading */}
+              {/* Uploading — kartu progress dengan nama file berjalan */}
               {uploading && (
-                <div className="bg-gradient-to-r from-indigo-50 to-violet-50 border border-indigo-200/60 rounded-xl px-4 py-3 flex items-center gap-3">
-                  <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin flex-shrink-0" />
-                  <span className="text-sm text-indigo-700 font-medium">Mengupload {uploading.done}/{uploading.total}…{uploading.pct ? ` (${uploading.pct}%)` : ""}</span>
-                  <div className="flex-1 h-1.5 bg-indigo-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300" style={{ width: `${uploading.total > 0 ? ((uploading.done + (uploading.pct ?? 0) / 100) / uploading.total) * 100 : 0}%` }} />
+                <div className="rounded-2xl border border-indigo-200/60 bg-gradient-to-r from-indigo-50 to-violet-50 px-4 py-3 shadow-sm dark:border-indigo-500/30 dark:from-indigo-500/10 dark:to-violet-500/10">
+                  <div className="flex items-center gap-3">
+                    <span aria-hidden="true" className="h-5 w-5 flex-shrink-0 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent dark:border-indigo-400" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-indigo-700 dark:text-indigo-200">
+                        Mengupload {uploading.done + 1}/{uploading.total}
+                        {uploading.pct ? ` · ${uploading.pct}%` : ""}
+                      </p>
+                      {uploadJobs.find((j) => j.kind === "personal" && j.status === "uploading") && (
+                        <p className="truncate text-[11px] text-indigo-600/80 dark:text-indigo-300/80">
+                          {uploadJobs.find((j) => j.kind === "personal" && j.status === "uploading")?.name}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-indigo-100 dark:bg-indigo-500/20">
+                    <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-300" style={{ width: `${uploading.total > 0 ? ((uploading.done + (uploading.pct ?? 0) / 100) / uploading.total) * 100 : 0}%` }} />
                   </div>
                 </div>
               )}
 
-              {/* Grid / List */}
-              <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 min-h-[240px]">
-                {loading ? (
-                  <div className="p-10 text-center text-sm text-slate-500">Memuat…</div>
-                ) : locked ? (
-                  <div className="p-10 sm:p-14 text-center">
-                    <div className="w-20 h-20 mx-auto bg-gradient-to-br from-amber-50 to-amber-100/80 rounded-2xl flex items-center justify-center mb-4 shadow-inner">
-                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+              {/* Grid / List — dengan drag-drop area di desktop */}
+              <div
+                onDragOver={(e) => { if (canEdit || isOwnDrive) { e.preventDefault(); setDragOver(true); } }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault(); setDragOver(false);
+                  if ((canEdit || isOwnDrive) && e.dataTransfer.files?.length) doUpload(e.dataTransfer.files);
+                }}
+                className={`relative min-h-[240px] overflow-hidden rounded-2xl border bg-white shadow-sm transition-colors dark:bg-slate-900 ${dragOver ? "border-indigo-400 ring-4 ring-indigo-500/20 dark:border-indigo-400/70" : "border-slate-200/80 dark:border-slate-800"}`}
+              >
+                {dragOver && (canEdit || isOwnDrive) && (
+                  <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-slate-900/80">
+                    <div className="rounded-2xl border-2 border-dashed border-indigo-400 bg-indigo-50/70 px-6 py-4 text-center dark:border-indigo-400/70 dark:bg-indigo-500/10">
+                      <p className="text-sm font-semibold text-indigo-700 dark:text-indigo-200">Lepas file di sini</p>
+                      <p className="mt-0.5 text-xs text-indigo-600/80 dark:text-indigo-300/80">File akan diupload ke folder ini</p>
                     </div>
-                    <p className="text-base text-slate-800 font-bold">Folder &ldquo;{locked.name}&rdquo; Terkunci</p>
-                    <p className="text-sm text-slate-400 mt-1.5 mb-5">Masukkan PIN untuk membuka folder ini.</p>
-                    <div className="flex gap-2.5 justify-center">
-                      <button onClick={() => setPinModal({ folderId: locked.folderId, mode: "verify", name: locked.name })} className="px-5 py-2.5 text-sm font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-lg hover:from-indigo-700 hover:to-violet-700 shadow-sm shadow-indigo-500/25 transition-all">Masukkan PIN</button>
-                      <button onClick={() => goCrumb(null)} className="px-5 py-2.5 text-sm font-medium border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-all">Kembali</button>
+                  </div>
+                )}
+
+                {loading ? (
+                  <DriveSkeleton mode={driveViewMode} />
+                ) : locked ? (
+                  <div className="p-10 text-center sm:p-14">
+                    <div className="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/80 shadow-inner dark:from-amber-500/10 dark:to-amber-500/20">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                    </div>
+                    <p className="text-base font-bold text-slate-800 dark:text-slate-100">Folder &ldquo;{locked.name}&rdquo; terkunci</p>
+                    <p className="mb-5 mt-1.5 text-sm text-slate-400 dark:text-slate-500">Masukkan PIN untuk membuka folder ini.</p>
+                    <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
+                      <button
+                        onClick={() => setPinModal({ folderId: locked.folderId, mode: "verify", name: locked.name })}
+                        className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 transition-all hover:from-indigo-700 hover:to-violet-700"
+                      >
+                        Masukkan PIN
+                      </button>
+                      <button
+                        onClick={() => goCrumb(null)}
+                        className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        Kembali
+                      </button>
                     </div>
                   </div>
                 ) : folders.length === 0 && files.length === 0 ? (
-                  <div className="p-10 sm:p-14 text-center">
-                    <div className="w-20 h-20 mx-auto bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl flex items-center justify-center mb-4 shadow-inner">
-                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M12 11v4M10 13h4" /></svg>
+                  <div className="p-10 text-center sm:p-14">
+                    <div className="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 shadow-inner dark:from-indigo-500/10 dark:to-violet-500/10">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M12 11v4M10 13h4" /></svg>
                     </div>
-                    <p className="text-sm text-slate-700 font-semibold">Folder ini masih kosong</p>
-                    {isOwnDrive && <p className="text-xs text-slate-400 mt-1.5">Upload file atau buat folder baru untuk mulai mengelola dokumen.</p>}
+                    <p className="text-base font-bold text-slate-800 dark:text-slate-100">Folder ini masih kosong</p>
+                    {(isOwnDrive || canEdit) && (
+                      <>
+                        <p className="mb-4 mt-1.5 text-xs text-slate-400 dark:text-slate-500">Upload file atau buat folder baru untuk mulai mengelola dokumen.</p>
+                        <div className="flex flex-col justify-center gap-2 sm:flex-row">
+                          <button
+                            onClick={onPickFiles}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 transition-all hover:from-indigo-700 hover:to-violet-700"
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                            Upload File
+                          </button>
+                          <button
+                            onClick={createFolder}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M12 11v4M10 13h4" /></svg>
+                            Folder Baru
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 ) : visFolders.length === 0 && visFiles.length === 0 ? (
-                  <div className="p-10 sm:p-14 text-center">
-                    <p className="text-sm text-slate-600 font-semibold">Tidak ada item yang cocok dengan filter.</p>
-                    <button onClick={() => setTypeFilter("")} className="mt-2 text-xs font-semibold text-indigo-600 hover:underline">Hapus filter</button>
+                  <div className="p-10 text-center sm:p-14">
+                    <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">Tidak ada item yang cocok dengan filter.</p>
+                    <button onClick={() => setTypeFilter("")} className="mt-2 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-300">Hapus filter</button>
                   </div>
                 ) : driveViewMode === "list" ? (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
                     {visFolders.map((f) => (
-                      <div key={f.id} className="relative group flex items-center gap-3 px-3 sm:px-4 py-2.5 hover:bg-slate-50/70 transition-colors">
-                        <button onClick={() => openFolder(f)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
-                          <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-50 to-indigo-100/80 flex items-center justify-center flex-shrink-0">
+                      <div key={f.id} className="group relative flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/50 sm:px-4">
+                        <button onClick={() => openFolder(f)} className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
+                          <span aria-hidden="true" className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-lg bg-gradient-to-br from-indigo-50 to-indigo-100/80 dark:from-indigo-500/10 dark:to-indigo-500/20">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
                           </span>
-                          <span className="min-w-0 flex-1 flex items-center gap-2">
-                            <span className="text-sm font-medium text-slate-800 truncate">{f.name}</span>
-                            {f.is_public && <span className="text-[9px] uppercase font-bold text-emerald-600 bg-emerald-50 px-1 rounded flex-shrink-0">Publik</span>}
-                            {f.has_pin && <span className="text-[9px] uppercase font-bold text-amber-600 bg-amber-50 px-1 rounded flex-shrink-0">PIN</span>}
+                          <span className="flex min-w-0 flex-1 items-center gap-2">
+                            <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{f.name}</span>
+                            {f.is_public && <span className="flex-shrink-0 rounded bg-emerald-50 px-1 text-[9px] font-bold uppercase text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">Publik</span>}
+                            {f.has_pin && <span className="flex-shrink-0 rounded bg-amber-50 px-1 text-[9px] font-bold uppercase text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">PIN</span>}
                           </span>
                         </button>
                         <ItemMenu
@@ -1142,6 +1357,7 @@ export default function DriveClient() {
                           onToggle={() => setOpenMenuId(openMenuId === `f-${f.id}` ? null : `f-${f.id}`)}
                           items={[
                             { label: "Buka", onClick: () => openFolder(f) },
+                            { label: "Detail", onClick: () => setDetail({ scope: "item", type: "folder", folder: f }) },
                             ...(canEdit ? [{ label: "Ganti nama", onClick: () => renameItem("folder", f.id, f.name) }] : []),
                             ...(canManage ? [
                               { label: f.is_public ? "Jadikan Privat" : "Jadikan Publik", onClick: () => togglePublic(f) },
@@ -1157,11 +1373,13 @@ export default function DriveClient() {
                       </div>
                     ))}
                     {visFiles.map((f) => (
-                      <div key={f.id} className="relative group flex items-center gap-3 px-3 sm:px-4 py-2.5 hover:bg-slate-50/70 transition-colors">
-                        <button onClick={() => openFile(f)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
-                          <span className="w-9 h-9 rounded-lg bg-slate-50 flex items-center justify-center flex-shrink-0"><FileIcon mime={f.mime_type} /></span>
-                          <span className="text-sm font-medium text-slate-800 truncate flex-1 min-w-0">{f.name}</span>
-                          <span className="text-[11px] text-slate-400 flex-shrink-0 hidden sm:block">{formatBytes(Number(f.size_bytes))}</span>
+                      <div key={f.id} className="group relative flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/50 sm:px-4">
+                        <button onClick={() => openFile(f)} className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
+                          <span aria-hidden="true" className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-lg bg-slate-50 dark:bg-slate-800">
+                            <FileIcon mime={f.mime_type} />
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800 dark:text-slate-100">{f.name}</span>
+                          <span className="hidden flex-shrink-0 text-[11px] text-slate-400 dark:text-slate-500 sm:block">{formatBytes(Number(f.size_bytes))}</span>
                         </button>
                         <ItemMenu
                           open={openMenuId === `x-${f.id}`}
@@ -1169,6 +1387,7 @@ export default function DriveClient() {
                           items={[
                             { label: "Buka", onClick: () => openFile(f) },
                             { label: "Unduh", onClick: () => downloadFile(f) },
+                            { label: "Detail", onClick: () => setDetail({ scope: "item", type: "file", file: f }) },
                             ...(canEdit ? [{ label: "Ganti nama", onClick: () => renameItem("file", f.id, f.name) }] : []),
                             ...(canManage ? [
                               { label: "Bagikan", onClick: () => setShareItem({ type: "file", id: f.id, name: f.name }) },
@@ -1181,25 +1400,26 @@ export default function DriveClient() {
                     ))}
                   </div>
                 ) : (
-                  <div className="p-3 sm:p-4 space-y-5">
+                  <div className="space-y-5 p-3 sm:p-4">
                     {visFolders.length > 0 && (
                       <section>
-                        <div className="flex items-center gap-2.5 mb-3">
-                          <span className="w-1 h-5 bg-gradient-to-b from-indigo-500 to-violet-500 rounded-full" />
-                          <p className="text-sm font-bold text-slate-800">Folder</p>
+                        <div className="mb-3 flex items-center gap-2.5">
+                          <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gradient-to-b from-indigo-500 to-violet-500" />
+                          <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Folder</p>
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">{visFolders.length}</span>
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
                           {visFolders.map((f) => (
-                            <div key={f.id} className="relative group border border-slate-200/70 rounded-xl p-3 hover:border-indigo-300 hover:bg-gradient-to-br hover:from-indigo-50/50 hover:to-white hover:shadow-md hover:shadow-indigo-500/5 transition-all duration-200">
-                              <button onClick={() => openFolder(f)} className="w-full flex items-center gap-2.5 text-left">
-                                <span className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-50 to-indigo-100/80 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-200">
+                            <div key={f.id} className="group relative rounded-xl border border-slate-200/70 p-3 transition-all duration-200 hover:border-indigo-300 hover:bg-gradient-to-br hover:from-indigo-50/50 hover:to-white hover:shadow-md hover:shadow-indigo-500/5 dark:border-slate-800 dark:hover:border-indigo-500/40">
+                              <button onClick={() => openFolder(f)} className="flex w-full items-center gap-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
+                                <span aria-hidden="true" className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-lg bg-gradient-to-br from-indigo-50 to-indigo-100/80 transition-transform duration-200 group-hover:scale-105 dark:from-indigo-500/10 dark:to-indigo-500/20">
                                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                  <span className="block text-sm font-semibold text-slate-800 truncate">{f.name}</span>
-                                  <span className="flex items-center gap-1 mt-0.5">
-                                    {f.is_public && <span className="text-[9px] uppercase font-bold text-emerald-600 bg-emerald-50 px-1 rounded">Publik</span>}
-                                    {f.has_pin && <span className="text-[9px] uppercase font-bold text-amber-600 bg-amber-50 px-1 rounded">PIN</span>}
+                                  <span className="block truncate pr-7 text-sm font-semibold text-slate-800 dark:text-slate-100">{f.name}</span>
+                                  <span className="mt-0.5 flex items-center gap-1">
+                                    {f.is_public && <span className="rounded bg-emerald-50 px-1 text-[9px] font-bold uppercase text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">Publik</span>}
+                                    {f.has_pin && <span className="rounded bg-amber-50 px-1 text-[9px] font-bold uppercase text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">PIN</span>}
                                   </span>
                                 </span>
                               </button>
@@ -1229,21 +1449,22 @@ export default function DriveClient() {
 
                     {visFiles.length > 0 && (
                       <section>
-                        <div className="flex items-center gap-2.5 mb-3">
-                          <span className="w-1 h-5 bg-gradient-to-b from-indigo-500 to-violet-500 rounded-full" />
-                          <p className="text-sm font-bold text-slate-800">File</p>
+                        <div className="mb-3 flex items-center gap-2.5">
+                          <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gradient-to-b from-indigo-500 to-violet-500" />
+                          <p className="text-sm font-bold text-slate-800 dark:text-slate-100">File</p>
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">{visFiles.length}</span>
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
                           {visFiles.map((f) => (
-                            <div key={f.id} className="relative group bg-white border border-slate-200/70 rounded-xl hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-500/10 transition-all duration-200">
-                              <div className="flex items-center gap-2 px-2.5 py-2 pr-9 border-b border-slate-100">
-                                <span className="flex-shrink-0"><FileIcon mime={f.mime_type} size={16} /></span>
+                            <div key={f.id} className="group relative rounded-xl border border-slate-200/70 bg-white transition-all duration-200 hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-500/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40">
+                              <div className="flex items-center gap-2 border-b border-slate-100 px-2.5 py-2 pr-11 dark:border-slate-800">
+                                <span aria-hidden="true" className="flex-shrink-0"><FileIcon mime={f.mime_type} size={16} /></span>
                                 <span className="min-w-0 flex-1">
-                                  <span className="block text-sm font-medium text-slate-800 truncate">{f.name}</span>
-                                  <span className="block text-[11px] text-slate-400">{formatBytes(Number(f.size_bytes))}</span>
+                                  <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-100">{f.name}</span>
+                                  <span className="block text-[11px] text-slate-400 dark:text-slate-500">{formatBytes(Number(f.size_bytes))}</span>
                                 </span>
                               </div>
-                              <button onClick={() => openFile(f)} title={f.name} className="relative block w-full aspect-[4/3] bg-slate-50 overflow-hidden rounded-b-xl">
+                              <button onClick={() => openFile(f)} title={f.name} aria-label={`Buka ${f.name}`} className="relative block aspect-[4/3] w-full overflow-hidden rounded-b-xl bg-slate-50 dark:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-500">
                                 <FileThumb file={f} />
                               </button>
                               <ItemMenu
@@ -1269,6 +1490,58 @@ export default function DriveClient() {
                   </div>
                 )}
               </div>
+
+              {/* FAB mobile untuk upload / folder baru / kamera */}
+              {(isOwnDrive || canEdit) && !locked && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setFabOpen(true)}
+                    aria-label="Tambah file atau folder"
+                    className="fixed right-4 z-30 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xl shadow-indigo-500/40 transition-transform hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 sm:hidden"
+                    style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
+                  >
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  </button>
+                  <input ref={cameraInputRef} type="file" accept="image/*,video/*" capture="environment" hidden onChange={(e) => doUpload(e.target.files)} />
+                  {fabOpen && (
+                    <BottomSheet title="Tambah" onClose={() => setFabOpen(false)}>
+                      <div className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => { setFabOpen(false); onPickFiles(); }}
+                          className="flex items-center gap-3 px-5 py-4 text-left text-[15px] font-medium text-slate-800 transition-colors hover:bg-indigo-50 dark:text-slate-100 dark:hover:bg-indigo-500/10"
+                        >
+                          <span aria-hidden="true" className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                          </span>
+                          Upload file
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setFabOpen(false); cameraInputRef.current?.click(); }}
+                          className="flex items-center gap-3 px-5 py-4 text-left text-[15px] font-medium text-slate-800 transition-colors hover:bg-indigo-50 dark:text-slate-100 dark:hover:bg-indigo-500/10"
+                        >
+                          <span aria-hidden="true" className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>
+                          </span>
+                          Ambil foto
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setFabOpen(false); createFolder(); }}
+                          className="flex items-center gap-3 px-5 py-4 text-left text-[15px] font-medium text-slate-800 transition-colors hover:bg-indigo-50 dark:text-slate-100 dark:hover:bg-indigo-500/10"
+                        >
+                          <span aria-hidden="true" className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M12 11v4M10 13h4" /></svg>
+                          </span>
+                          Folder baru
+                        </button>
+                      </div>
+                    </BottomSheet>
+                  )}
+                </>
+              )}
             </>
           )}
         </div>
@@ -1429,37 +1702,73 @@ function DrivePanel({ target, ownerName, isOwnDrive, breadcrumb, folders, files,
   }
 
   const Row = ({ k, v }: { k: string; v: React.ReactNode }) => (
-    <div className="flex items-start justify-between gap-3 py-2 border-b border-slate-100 last:border-0">
-      <span className="text-xs text-slate-400 flex-shrink-0">{k}</span>
-      <span className="text-xs font-medium text-slate-700 text-right break-words min-w-0">{v}</span>
+    <div className="flex items-start justify-between gap-3 border-b border-slate-100 py-2.5 last:border-0 dark:border-slate-800">
+      <span className="flex-shrink-0 text-xs text-slate-400 dark:text-slate-500">{k}</span>
+      <span className="min-w-0 break-words text-right text-xs font-medium text-slate-700 dark:text-slate-200">{v}</span>
     </div>
   );
 
+  // Escape untuk menutup
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
     <>
-      <div className="fixed inset-0 bg-slate-900/20 z-40" onClick={onClose} />
-      <div className="fixed right-0 top-0 h-full w-full sm:w-96 bg-white z-50 shadow-2xl flex flex-col">
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100">
-          <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-50 to-indigo-100/80 flex items-center justify-center flex-shrink-0">
+      <div
+        className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm sd-anim-fade-in"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      {/* HP: bottom sheet. Desktop (sm+): side panel kanan */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Detail ${title}`}
+        className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90vh] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sd-anim-slide-up dark:bg-slate-900 sm:inset-auto sm:right-0 sm:top-0 sm:h-full sm:w-96 sm:max-h-full sm:rounded-none sm:sd-anim-fade-in"
+      >
+        <div className="flex items-center justify-center pt-2 pb-1 sm:hidden">
+          <span aria-hidden="true" className="h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-700" />
+        </div>
+        <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+          <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100/80">
             {isFolderScope || folder ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
             ) : <FileIcon mime={file?.mime_type ?? null} size={18} />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-slate-800 truncate">{title}</p>
-            <p className="text-[11px] text-slate-400">{isFolderScope ? "Aktivitas folder" : driveTypeLabel(file?.mime_type, !!folder)}</p>
+            <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{title}</p>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500">{isFolderScope ? "Aktivitas folder" : driveTypeLabel(file?.mime_type, !!folder)}</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex-shrink-0">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+          <button
+            onClick={onClose}
+            aria-label="Tutup"
+            className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
           </button>
         </div>
 
-        <div className="flex gap-1 px-4 pt-3">
-          <button onClick={() => setTab("detail")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg transition ${tab === "detail" ? "bg-indigo-50 text-indigo-700" : "text-slate-500 hover:text-slate-700"}`}>Detail</button>
-          <button onClick={() => setTab("aktivitas")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg transition ${tab === "aktivitas" ? "bg-indigo-50 text-indigo-700" : "text-slate-500 hover:text-slate-700"}`}>Aktivitas</button>
+        <div role="tablist" aria-label="Detail atau aktivitas" className="flex gap-1 px-4 pt-3">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "detail"}
+            onClick={() => setTab("detail")}
+            className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${tab === "detail" ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300" : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"}`}
+          >Detail</button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "aktivitas"}
+            onClick={() => setTab("aktivitas")}
+            className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${tab === "aktivitas" ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300" : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"}`}
+          >Aktivitas</button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-3">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3">
           {tab === "detail" ? (
             <div className="space-y-1">
               {!isFolderScope ? (
@@ -2502,25 +2811,70 @@ function FilePreviewModal({ name, url, mime, onDownload, onClose }: {
   );
 }
 
-// ── Dropdown menu per item ────────────────────────────────────────────────────
+// ── Menu per item: bottom sheet di HP, dropdown di desktop ───────────────────
 function ItemMenu({ open, onToggle, items }: {
   open: boolean; onToggle: () => void;
   items: { label: string; onClick: () => void; danger?: boolean }[];
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onToggle(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onToggle]);
   return (
     <>
-      <button onClick={onToggle} className="absolute top-2 right-2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition" aria-label="Menu">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Menu item"
+        className="absolute top-2 right-2 grid h-9 w-9 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 active:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg>
       </button>
+
       {open && (
         <>
-          <div className="fixed inset-0 z-10" onClick={onToggle} />
-          <div className="absolute top-9 right-2 z-20 w-48 bg-white rounded-xl shadow-xl shadow-slate-200/50 border border-slate-200/80 py-1.5 overflow-hidden backdrop-blur-sm">
+          {/* HP: bottom sheet overlay */}
+          <div className="fixed inset-0 z-[55] bg-slate-900/60 backdrop-blur-sm sm:hidden sd-anim-fade-in" onClick={onToggle} aria-hidden="true" />
+          <div
+            role="menu"
+            className="fixed inset-x-0 bottom-0 z-[60] rounded-t-3xl bg-white shadow-2xl pb-[calc(0.5rem+env(safe-area-inset-bottom))] dark:bg-slate-900 sm:hidden sd-anim-slide-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pt-2 pb-1 flex items-center justify-center">
+              <span aria-hidden="true" className="h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-700" />
+            </div>
+            <div className="py-1.5">
+              {items.map((it, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { onToggle(); it.onClick(); }}
+                  className={`w-full text-left px-5 py-3.5 text-[15px] font-medium transition-colors ${it.danger ? "text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10" : "text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-indigo-500/10"}`}
+                >
+                  {it.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop: dropdown kecil di kanan atas kartu */}
+          <div className="fixed inset-0 z-10 hidden sm:block" onClick={onToggle} aria-hidden="true" />
+          <div
+            role="menu"
+            className="absolute top-11 right-2 z-20 hidden w-52 overflow-hidden rounded-xl border border-slate-200/80 bg-white py-1.5 shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 sm:block sd-anim-pop-in"
+          >
             {items.map((it, i) => (
               <button
                 key={i}
+                type="button"
+                role="menuitem"
                 onClick={() => { onToggle(); it.onClick(); }}
-                className={`w-full text-left px-3.5 py-2 text-sm transition-colors ${it.danger ? "text-rose-600 hover:bg-rose-50" : "text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"}`}
+                className={`w-full text-left px-3.5 py-2 text-sm transition-colors ${it.danger ? "text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10" : "text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-indigo-500/10"}`}
               >
                 {it.label}
               </button>
@@ -2532,18 +2886,132 @@ function ItemMenu({ open, onToggle, items }: {
   );
 }
 
-// ── Modal shell ───────────────────────────────────────────────────────────────
-function ModalShell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+// ── Skeleton loader buat isi Drive Pribadi ───────────────────────────────────
+function DriveSkeleton({ mode }: { mode: "grid" | "list" }) {
+  if (mode === "list") {
+    return (
+      <div className="divide-y divide-slate-100 dark:divide-slate-800" aria-hidden="true">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 px-3 py-3 sm:px-4">
+            <div className="h-10 w-10 flex-shrink-0 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3 w-2/5 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-2.5 w-1/5 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
-      <div className="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-          <h3 className="text-lg font-bold text-slate-900">{title}</h3>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg" aria-label="Tutup">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+    <div className="space-y-5 p-3 sm:p-4" aria-hidden="true">
+      <div>
+        <div className="mb-3 h-4 w-20 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-slate-200/70 p-3 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <div className="h-10 w-10 flex-shrink-0 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+                <div className="h-3 w-3/4 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div className="mb-3 h-4 w-16 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-slate-200/70 dark:border-slate-800">
+              <div className="border-b border-slate-100 p-2.5 dark:border-slate-800">
+                <div className="h-3 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+              </div>
+              <div className="aspect-[4/3] animate-pulse bg-slate-100 dark:bg-slate-800/60" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Bottom sheet reusable (dipakai FAB HP) ───────────────────────────────────
+function BottomSheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-[55] flex items-end justify-center bg-slate-900/60 backdrop-blur-sm sd-anim-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-h-[85vh] overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-slate-900 sd-anim-slide-up"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-center pt-2 pb-1">
+          <span aria-hidden="true" className="h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-700" />
+        </div>
+        <div className="flex items-center justify-between px-5 pb-2 pt-1">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{title}</h3>
+          <button
+            onClick={onClose}
+            aria-label="Tutup"
+            className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
           </button>
         </div>
-        <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5">{children}</div>
+        <div className="max-h-[70vh] overflow-y-auto overscroll-contain pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Modal shell (bottom sheet di HP, dialog tengah di desktop) ───────────────
+function ModalShell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  // Escape untuk menutup
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 backdrop-blur-sm sm:items-center sm:p-4 sd-anim-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="w-full bg-white shadow-2xl rounded-t-3xl sm:rounded-2xl sm:max-w-md sm:rounded-t-2xl dark:bg-slate-900 max-h-[90vh] flex flex-col sd-anim-slide-up sm:sd-anim-pop-in overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Handle grip khas bottom sheet (hanya tampil di HP) */}
+        <div className="pt-2 pb-1 flex items-center justify-center sm:hidden">
+          <span aria-hidden="true" className="h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-700" />
+        </div>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">{title}</h3>
+          <button
+            onClick={onClose}
+            aria-label="Tutup"
+            className="grid h-10 w-10 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+          </button>
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5">
+          {children}
+        </div>
       </div>
     </div>
   );

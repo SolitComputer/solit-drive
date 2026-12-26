@@ -2,6 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =========================================================
+   SOLIT DRIVE — animasi bottom sheet & fade, respek reduced-motion
+   ========================================================= */
+@keyframes sd-slide-up {
+  from { transform: translateY(100%); opacity: 0.6; }
+  to   { transform: translateY(0);     opacity: 1;   }
+}
+@keyframes sd-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes sd-pop-in {
+  from { transform: scale(.96); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.sd-anim-slide-up { animation: sd-slide-up .22s cubic-bezier(.22,.9,.3,1) both; }
+.sd-anim-fade-in  { animation: sd-fade-in .18s ease both; }
+.sd-anim-pop-in   { animation: sd-pop-in .18s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .sd-anim-slide-up,
+  .sd-anim-fade-in,
+  .sd-anim-pop-in { animation: none !important; }
+}
+
+/* Touch target helper (min 44x44) untuk tombol ikon padat */
+.sd-touch { min-width: 44px; min-height: 44px; }
+
 :root {
   --app-bg: #f8fafc;
   --app-fg: #0f172a;
