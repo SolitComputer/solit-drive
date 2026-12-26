@@ -12,6 +12,14 @@ const IDENTITY_HEADERS = ["x-user-id", "x-user-role", "x-user-roles", "x-user-na
 const FL_CHECK_INTERVAL = 300; // cek force-logout max 1x per 5 menit (sama kayak POS)
 const FL_COOKIE = "fl_check_drive";
 
+// Path publik — tidak butuh token. /login untuk halaman login, /api/auth/*
+// untuk login & logout. /icon.svg buat tab favicon (walaupun static biasanya
+// sudah dikecualikan di matcher, kita tegaskan).
+const PUBLIC_PATHS = ["/login", "/api/auth/login", "/api/auth/logout", "/api/auth/me"];
+function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
 // Auto-logout 03:00 WIB — token yang diterbitkan sebelum jam 03:00 hari ini = basi (sama kayak POS)
 function getAutoLogoutThreshold(): number {
   const nowWIB = new Date(Date.now() + 7 * 3600_000);
@@ -23,9 +31,20 @@ function getAutoLogoutThreshold(): number {
   return Math.floor(thresholdUTC / 1000);
 }
 
-function toPosLogin(reason?: "session_expired" | "force_logout") {
-  const url = new URL("/login", POS_URL);
+// ⚠️ Target redirect SEKARANG ke /login Drive (BUKAN POS lagi).
+// Logic auto-logout 03:00 & force-logout sendiri TIDAK diubah — hanya tujuan
+// redirect-nya yang dipindah ke Drive.
+function toDriveLogin(
+  request: NextRequest,
+  reason?: "session_expired" | "force_logout"
+) {
+  const url = new URL("/login", request.url);
   if (reason) url.searchParams.set("reason", reason);
+  // Simpan path awal (tanpa host) supaya setelah login, user balik ke sana.
+  const from = request.nextUrl.pathname + request.nextUrl.search;
+  if (from && from !== "/" && !from.startsWith("/login")) {
+    url.searchParams.set("from", from);
+  }
   return NextResponse.redirect(url);
 }
 
@@ -61,21 +80,28 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isApi = pathname.startsWith("/api/");
 
+  // Path publik (login page + API login/logout/me) — bypass semua gate.
+  // Kalau user sudah login & buka /login, biarkan — halaman login sendiri
+  // yang akan auto-redirect ke "/" (lihat src/app/login/page.tsx).
+  if (isPublicPath(pathname)) {
+    return NextResponse.next();
+  }
+
   // Anti-spoof: header identitas dari client dibuang, sumber identitas cuma JWT
   const requestHeaders = new Headers(request.headers);
   for (const h of IDENTITY_HEADERS) requestHeaders.delete(h);
 
   const token = request.cookies.get("token")?.value;
-  if (!token) return isApi ? unauthorized("Unauthorized") : toPosLogin();
+  if (!token) return isApi ? unauthorized("Unauthorized") : toDriveLogin(request);
 
   const user = await verifyToken(token);
-  if (!user) return isApi ? unauthorized("Token tidak valid") : toPosLogin();
+  if (!user) return isApi ? unauthorized("Token tidak valid") : toDriveLogin(request);
 
   const issuedAt = user.iat ?? 0;
   if (issuedAt > 0 && issuedAt < getAutoLogoutThreshold()) {
     return isApi
       ? unauthorized("Sesi berakhir (auto-logout 03:00 WIB), silakan login ulang", "session_expired")
-      : toPosLogin("session_expired");
+      : toDriveLogin(request, "session_expired");
   }
 
   const nowSec = Math.floor(Date.now() / 1000);
@@ -84,7 +110,7 @@ export async function middleware(request: NextRequest) {
   if (shouldCheckFl && (await isForceLoggedOut(user.id, issuedAt))) {
     return isApi
       ? unauthorized("Sesi dihentikan paksa (force logout), silakan login ulang", "force_logout")
-      : toPosLogin("force_logout");
+      : toDriveLogin(request, "force_logout");
   }
 
   // Aturan Drive (sama kayak POS): khusus karyawan non-PKL, kecuali PKL_MARKETING

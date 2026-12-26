@@ -15,10 +15,24 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   useEffect(() => setMounted(true), []);
 
   const isDark = mounted && (resolvedTheme ?? theme) === "dark";
   const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    if (typeof window !== "undefined" && !window.confirm("Keluar dari Solit Drive?")) return;
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      /* lanjut aja — kalau network error, redirect tetap biar user terasa keluar */
+    }
+    // Full reload supaya cookie hilang dari semua tab yang lagi dibuka
+    window.location.replace("/login");
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
@@ -102,6 +116,37 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <path d="M15 3h6v6M10 14L21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
               </svg>
             </a>
+
+            {/* Logout — desktop label, HP icon saja. Konfirmasi via window.confirm. */}
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              aria-label="Keluar dari Solit Drive"
+              title="Keluar"
+              className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-300 dark:hover:bg-rose-500/10 sm:inline-flex"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              Keluar
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              aria-label="Keluar dari Solit Drive"
+              title="Keluar"
+              className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-300 dark:hover:bg-rose-500/10 sm:hidden"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
           </div>
         </div>
       </header>
