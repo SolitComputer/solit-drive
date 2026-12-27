@@ -45,7 +45,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <body className={`${poppins.variable} ${splineMono.variable} font-sans antialiased`}>
+      <body
+        className={`${poppins.variable} ${splineMono.variable} font-sans antialiased`}
+        suppressHydrationWarning
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
