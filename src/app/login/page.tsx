@@ -6,6 +6,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { BrandMark, FolderArt } from "./LoginBrand";
 
 export const dynamic = "force-dynamic";
 
@@ -124,45 +125,38 @@ function LoginInner() {
   }
 
   return (
-    <main
-      className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-50/60 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/30"
-      style={{
-        paddingTop: "env(safe-area-inset-top)",
-        paddingBottom: "env(safe-area-inset-bottom)",
-      }}
-    >
-      {/* Orb background — ikut mode, lembut */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-indigo-400/20 blur-3xl dark:bg-indigo-500/10" />
-        <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-violet-400/20 blur-3xl dark:bg-violet-500/10" />
+    <main className="flex min-h-[100dvh] flex-col bg-gradient-to-br from-indigo-600 to-violet-700 dark:from-indigo-950 dark:to-slate-950 lg:grid lg:grid-cols-2">
+      {/* Bagian brand — header di HP, panel kiri di laptop */}
+      <div
+        className="relative overflow-hidden px-6 pb-14 lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16"
+        style={{ paddingTop: "calc(env(safe-area-inset-top) + 2.5rem)" }}
+      >
+        <BrandMark />
+        <FolderArt className="absolute -bottom-10 right-4 w-40 sm:right-10 lg:static lg:my-8 lg:w-full lg:max-w-sm xl:max-w-md" />
+        <div className="hidden lg:block">
+          <p className="max-w-md text-3xl font-bold leading-tight tracking-tight text-white xl:text-4xl">
+            Semua file kerja Solit ada di satu tempat
+          </p>
+          <p className="mt-3 max-w-md text-base leading-relaxed text-indigo-100 dark:text-slate-300">
+            Simpan, cari, dan bagikan file ke tim pakai akun yang sama dengan Solit POS.
+          </p>
+        </div>
       </div>
 
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-8 sm:py-12">
-        <div className="w-full max-w-md">
-          {/* Kartu login */}
-          <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-xl shadow-indigo-500/5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-black/40 sm:p-8">
-            {/* Logo + judul */}
-            <div className="mb-6 flex flex-col items-center text-center">
-              <div className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30">
-                <svg
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                </svg>
-              </div>
-              <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Solit Drive
+      {/* Bagian form — sheet di HP, panel kanan di laptop */}
+      <div
+        className="relative z-10 -mt-6 flex flex-1 flex-col rounded-t-3xl bg-white px-6 pt-8 dark:bg-slate-900 lg:mt-0 lg:justify-center lg:rounded-none lg:px-12 lg:pt-12"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}
+      >
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-sm lg:flex-none">
+          <div>
+            {/* Judul */}
+            <div className="mb-6 lg:mb-8">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white lg:text-3xl">
+                Masuk
               </h1>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Masuk dengan akun Solit POS kamu
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 lg:text-base">
+                Pakai akun Solit POS kamu
               </p>
             </div>
 
@@ -245,31 +239,18 @@ function LoginInner() {
             )}
 
             {/* Form */}
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
                 <label
                   htmlFor="drive-phone"
-                  className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300"
+                  className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
                 >
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.09 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
-                  </svg>
                   Nomor WhatsApp
                 </label>
-                <div className="relative flex items-center">
+                <div className="relative">
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-4 select-none font-mono text-sm text-slate-400 dark:text-slate-500"
+                    className="pointer-events-none absolute inset-y-0 left-0 grid w-12 select-none place-items-center border-r border-slate-300 text-base font-medium text-slate-500 dark:border-slate-700 dark:text-slate-400"
                   >
                     0
                   </span>
@@ -279,8 +260,7 @@ function LoginInner() {
                     inputMode="numeric"
                     autoComplete="tel-national"
                     placeholder="8xxxxxxxxxx"
-                    className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-8 pr-4 font-mono text-sm text-slate-900 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-600 dark:focus:border-indigo-400/60"
-                    value={phone}
+                    className="h-[52px] w-full rounded-xl pl-16 pr-4 tabular-nums border border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400" value={phone}
                     onChange={(e) => {
                       let digits = e.target.value.replace(/\D/g, "");
                       if (digits.startsWith("628")) digits = digits.slice(2);
@@ -292,7 +272,7 @@ function LoginInner() {
                     onKeyDown={handleKeyDown}
                   />
                 </div>
-                <p className="mt-1 ml-1 text-[11px] text-slate-400 dark:text-slate-500">
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                   Contoh: 81234567890 (nomor setelah 0)
                 </p>
               </div>
@@ -300,22 +280,8 @@ function LoginInner() {
               <div>
                 <label
                   htmlFor="drive-password"
-                  className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300"
+                  className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
                 >
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
                   Password
                 </label>
                 <div className="relative">
@@ -324,8 +290,7 @@ function LoginInner() {
                     type={showPw ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="••••••••"
-                    className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm text-slate-900 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-600 dark:focus:border-indigo-400/60"
-                    value={password}
+                    className="h-[52px] w-full rounded-xl pl-4 pr-14 border border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400" value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={handleKeyDown}
                   />
@@ -334,8 +299,7 @@ function LoginInner() {
                     onClick={() => setShowPw((p) => !p)}
                     aria-label={showPw ? "Sembunyikan password" : "Tampilkan password"}
                     aria-pressed={showPw}
-                    className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                  >
+                    className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"                  >
                     {showPw ? (
                       <svg
                         width="18"
@@ -375,8 +339,7 @@ function LoginInner() {
                 type="button"
                 onClick={handleLogin}
                 disabled={loading}
-                className="group relative mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:from-indigo-700 hover:to-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
-              >
+                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-700 active:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"              >
                 {loading ? (
                   <>
                     <span
@@ -391,10 +354,10 @@ function LoginInner() {
               </button>
 
               {/* Link ke POS */}
-              <div className="pt-2 text-center">
+              <div className="text-center">
                 <a
                   href={POS_URL}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-indigo-200"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-indigo-300 dark:hover:text-indigo-200"
                 >
                   <svg
                     width="12"
@@ -415,7 +378,7 @@ function LoginInner() {
             </div>
           </div>
 
-          <p className="mt-6 text-center text-[11px] tracking-wide text-slate-400 dark:text-slate-500">
+          <p className="mt-auto pt-8 text-center text-xs text-slate-500 dark:text-slate-400">
             © 2025 Solit — Internal use only
           </p>
         </div>
