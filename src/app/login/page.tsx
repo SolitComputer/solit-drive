@@ -239,7 +239,7 @@ function LoginInner() {
             )}
 
             {/* Form */}
-             <div className="space-y-5">
+            <div className="space-y-5">
               <div>
                 <label
                   htmlFor="drive-phone"
@@ -260,7 +260,7 @@ function LoginInner() {
                     inputMode="numeric"
                     autoComplete="tel-national"
                     placeholder="8xxxxxxxxxx"
-className="h-[52px] w-full rounded-xl pl-16 pr-4 tabular-nums border border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"                    value={phone}
+                    className="h-[52px] w-full rounded-xl pl-16 pr-4 tabular-nums border border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400" value={phone}
                     onChange={(e) => {
                       let digits = e.target.value.replace(/\D/g, "");
                       if (digits.startsWith("628")) digits = digits.slice(2);
@@ -272,7 +272,7 @@ className="h-[52px] w-full rounded-xl pl-16 pr-4 tabular-nums border border-slat
                     onKeyDown={handleKeyDown}
                   />
                 </div>
-<p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                   Contoh: 81234567890 (nomor setelah 0)
                 </p>
               </div>
@@ -290,7 +290,7 @@ className="h-[52px] w-full rounded-xl pl-16 pr-4 tabular-nums border border-slat
                     type={showPw ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="••••••••"
-className="h-[52px] w-full rounded-xl pl-4 pr-14 border border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"                    value={password}
+                    className="h-[52px] w-full rounded-xl pl-4 pr-14 border border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400" value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={handleKeyDown}
                   />
@@ -299,7 +299,7 @@ className="h-[52px] w-full rounded-xl pl-4 pr-14 border border-slate-300 bg-whit
                     onClick={() => setShowPw((p) => !p)}
                     aria-label={showPw ? "Sembunyikan password" : "Tampilkan password"}
                     aria-pressed={showPw}
-className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"                  >
+                    className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"                  >
                     {showPw ? (
                       <svg
                         width="18"
@@ -339,7 +339,7 @@ className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-
                 type="button"
                 onClick={handleLogin}
                 disabled={loading}
-className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-700 active:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"              >
+                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-700 active:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"              >
                 {loading ? (
                   <>
                     <span
@@ -378,7 +378,7 @@ className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rou
             </div>
           </div>
 
-          <p className="mt-6 text-center text-[11px] tracking-wide text-slate-400 dark:text-slate-500">
+          <p className="mt-auto pt-8 text-center text-xs text-slate-500 dark:text-slate-400">
             © 2025 Solit — Internal use only
           </p>
         </div>
