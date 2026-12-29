@@ -6,7 +6,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BrandMark, FolderArt } from "./LoginBrand";
+import { BrandPanel, LoginSplash } from "./LoginBrand";
 
 export const dynamic = "force-dynamic";
 
@@ -114,49 +114,27 @@ function LoginInner() {
   };
 
   if (checking) {
-    return (
-      <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950">
-        <span
-          aria-label="Memeriksa sesi"
-          className="h-10 w-10 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500"
-        />
-      </main>
-    );
+    return <LoginSplash label="Memeriksa sesi" />;
   }
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-gradient-to-br from-indigo-600 to-violet-700 dark:from-indigo-950 dark:to-slate-950 lg:grid lg:grid-cols-2">
-      {/* Bagian brand — header di HP, panel kiri di laptop */}
-      <div
-        className="relative overflow-hidden px-6 pb-14 lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16"
-        style={{ paddingTop: "calc(env(safe-area-inset-top) + 2.5rem)" }}
-      >
-        <BrandMark />
-        <FolderArt className="absolute -bottom-10 right-4 w-40 sm:right-10 lg:static lg:my-8 lg:w-full lg:max-w-sm xl:max-w-md" />
-        <div className="hidden lg:block">
-          <p className="max-w-md text-3xl font-bold leading-tight tracking-tight text-white xl:text-4xl">
-            Semua file kerja Solit ada di satu tempat
-          </p>
-          <p className="mt-3 max-w-md text-base leading-relaxed text-indigo-100 dark:text-slate-300">
-            Simpan, cari, dan bagikan file ke tim pakai akun yang sama dengan Solit POS.
-          </p>
-        </div>
-      </div>
+    <main className="flex min-h-[100dvh] flex-col bg-gradient-to-br from-indigo-600 to-violet-700 dark:from-indigo-950 dark:to-slate-950 lg:grid lg:grid-cols-[1.15fr_1fr]">
+      <BrandPanel />
 
-      {/* Bagian form — sheet di HP, panel kanan di laptop */}
+      {/* Bagian form — di bawah lengkungan (HP), panel kanan (laptop) */}
       <div
-        className="relative z-10 -mt-6 flex flex-1 flex-col rounded-t-3xl bg-white px-6 pt-8 dark:bg-slate-900 lg:mt-0 lg:justify-center lg:rounded-none lg:px-12 lg:pt-12"
+        className="flex flex-1 flex-col bg-white px-6 pt-3 dark:bg-slate-900 lg:justify-center lg:px-12 lg:pt-12"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}
       >
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-sm lg:flex-none">
           <div>
             {/* Judul */}
             <div className="mb-6 lg:mb-8">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white lg:text-3xl">
-                Masuk
+              <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white lg:text-4xl">
+                Selamat datang
               </h1>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 lg:text-base">
-                Pakai akun Solit POS kamu
+              <p className="mt-1.5 text-base text-slate-500 dark:text-slate-400">
+                Masuk pakai akun Solit POS kamu
               </p>
             </div>
 
@@ -250,7 +228,7 @@ function LoginInner() {
                 <div className="relative">
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 grid w-12 select-none place-items-center border-r border-slate-300 text-base font-medium text-slate-500 dark:border-slate-700 dark:text-slate-400"
+                    className="pointer-events-none absolute inset-y-0 left-0 grid w-12 select-none place-items-center border-r border-slate-200 text-base font-medium text-slate-500 dark:border-slate-700 dark:text-slate-400"
                   >
                     0
                   </span>
@@ -260,7 +238,7 @@ function LoginInner() {
                     inputMode="numeric"
                     autoComplete="tel-national"
                     placeholder="8xxxxxxxxxx"
-                    className="h-[52px] w-full rounded-xl pl-16 pr-4 tabular-nums border border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400" value={phone}
+                    className="h-[52px] w-full rounded-xl pl-16 pr-4 tabular-nums border border-slate-200 bg-slate-50 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-950" value={phone}
                     onChange={(e) => {
                       let digits = e.target.value.replace(/\D/g, "");
                       if (digits.startsWith("628")) digits = digits.slice(2);
@@ -290,7 +268,7 @@ function LoginInner() {
                     type={showPw ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="••••••••"
-                    className="h-[52px] w-full rounded-xl pl-4 pr-14 border border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400" value={password}
+                    className="h-[52px] w-full rounded-xl pl-4 pr-14 border border-slate-200 bg-slate-50 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-950" value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={handleKeyDown}
                   />
@@ -339,7 +317,7 @@ function LoginInner() {
                 type="button"
                 onClick={handleLogin}
                 disabled={loading}
-                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-base font-semibold text-white transition-colors hover:bg-indigo-700 active:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"              >
+                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 text-base font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:from-indigo-700 hover:to-violet-700 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 dark:shadow-none"              >
                 {loading ? (
                   <>
                     <span
@@ -389,16 +367,7 @@ function LoginInner() {
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950">
-          <span
-            aria-label="Memuat"
-            className="h-10 w-10 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500"
-          />
-        </main>
-      }
-    >
+    <Suspense fallback={<LoginSplash label="Memuat" />}>
       <LoginInner />
     </Suspense>
   );

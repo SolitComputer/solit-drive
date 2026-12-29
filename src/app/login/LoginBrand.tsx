@@ -1,70 +1,155 @@
 // src/app/login/LoginBrand.tsx
 // Elemen brand halaman login Solit Drive (murni tampilan, tanpa logic)
 
-// Ilustrasi folder berisi file — dipakai di header HP dan panel kiri laptop
-export function FolderArt({ className }: { className?: string }) {
+// Bentuk folder dari logo Solit Drive, dipakai di logo dan ilustrasi
+const FOLDER_BACK =
+  "M7 22v-6.5A4.5 4.5 0 0 1 11.5 11h7.3a4.5 4.5 0 0 1 3.3 1.45l2.5 2.75h11.9a4.5 4.5 0 0 1 4.5 4.5V26l-6 5z";
+const FOLDER_FRONT =
+  "M7 22c6-4.5 12-1 17 3s11 6.5 17 1v7a4.5 4.5 0 0 1-4.5 4.5h-25A4.5 4.5 0 0 1 7 33z";
+const FOLDER_FULL =
+  "M7 33V15.5A4.5 4.5 0 0 1 11.5 11h7.3a4.5 4.5 0 0 1 3.3 1.45l2.5 2.75h11.9a4.5 4.5 0 0 1 4.5 4.5V33a4.5 4.5 0 0 1-4.5 4.5h-25A4.5 4.5 0 0 1 7 33z";
+
+// Animasi sekali jalan: file muncul dari dalam folder
+const ART_CSS = `
+.sd-file { animation: sd-rise .8s cubic-bezier(.2,.9,.3,1.15) both; }
+.sd-file-2 { animation-delay: .1s; }
+.sd-file-3 { animation-delay: .2s; }
+@keyframes sd-rise { from { transform: translateY(150px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sd-file { animation: none; } }
+`;
+
+// Logo + nama aplikasi
+function BrandMark() {
   return (
-    <svg viewBox="0 0 360 270" fill="none" className={className} aria-hidden="true">
-      {/* Folder bagian belakang */}
+    <div className="flex items-center gap-3">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white dark:bg-indigo-500">
+        <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
+          <path d={FOLDER_BACK} className="fill-cyan-400" />
+          <path d={FOLDER_FRONT} className="fill-indigo-600 dark:fill-white" />
+        </svg>
+      </span>
+      <span className="text-xl font-bold tracking-tight text-white">Solit Drive</span>
+    </div>
+  );
+}
+
+// Ilustrasi folder berisi video, foto laptop, dan tabel
+function FolderArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="26 0 348 348" fill="none" className={className} aria-hidden="true">
+      <style>{ART_CSS}</style>
       <path
-        d="M20 84a18 18 0 0 1 18-18h84a18 18 0 0 1 13 5.6L149 86h173a18 18 0 0 1 18 18v138a18 18 0 0 1-18 18H38a18 18 0 0 1-18-18z"
-        className="fill-indigo-400 dark:fill-indigo-700"
+        d={FOLDER_FULL}
+        transform="translate(-40 -30) scale(10)"
+        className="fill-cyan-400 dark:fill-cyan-600"
       />
-      {/* Dokumen */}
-      <g transform="rotate(-9 96 110)">
-        <rect x="46" y="44" width="100" height="140" rx="8" className="fill-indigo-50 dark:fill-slate-300" />
-        <path
-          d="M62 68h44M62 86h68M62 102h68M62 118h52"
-          strokeWidth="6"
-          strokeLinecap="round"
-          className="stroke-indigo-200 dark:stroke-slate-400"
-        />
+
+      {/* Video */}
+      <g className="sd-file">
+        <g transform="rotate(-10 108 130)">
+          <rect x="58" y="48" width="100" height="230" rx="14" className="fill-slate-900" />
+          <circle cx="108" cy="106" r="22" className="fill-white" />
+          <path d="M102 96.5v19l15-9.5z" className="fill-slate-900" />
+          <path d="M72 150h72" strokeWidth="5" strokeLinecap="round" className="stroke-slate-600" />
+          <path d="M72 150h30" strokeWidth="5" strokeLinecap="round" className="stroke-cyan-400" />
+        </g>
       </g>
+
       {/* Tabel */}
-      <g transform="rotate(8 268 110)">
-        <rect x="216" y="40" width="102" height="140" rx="8" className="fill-indigo-50 dark:fill-slate-300" />
-        <rect x="230" y="56" width="74" height="14" rx="3" className="fill-emerald-400 dark:fill-emerald-600" />
-        <path
-          d="M230 86h74M230 102h74M230 118h74M255 76v50M280 76v50"
-          strokeWidth="3"
-          className="stroke-indigo-200 dark:stroke-slate-400"
-        />
+      <g className="sd-file sd-file-2">
+        <g transform="rotate(9 300 130)">
+          <rect x="244" y="52" width="112" height="250" rx="12" className="fill-white dark:fill-slate-200" />
+          <rect x="258" y="68" width="84" height="18" rx="4" className="fill-emerald-400 dark:fill-emerald-500" />
+          <path
+            d="M258 104h84M258 124h84M258 144h84M258 164h84M258 184h84M286 94v110M314 94v110"
+            strokeWidth="3"
+            className="stroke-slate-200 dark:stroke-slate-400"
+          />
+        </g>
       </g>
+
       {/* Foto laptop */}
-      <rect x="112" y="14" width="136" height="150" rx="10" className="fill-white dark:fill-slate-200" />
-      <rect x="122" y="24" width="116" height="92" rx="5" className="fill-amber-200 dark:fill-amber-300" />
-      <rect x="146" y="44" width="68" height="44" rx="4" className="fill-slate-800" />
-      <rect x="151" y="49" width="58" height="34" rx="1.5" className="fill-indigo-400" />
-      <path d="M136 91h88l-4 7a4 4 0 0 1-3.5 2h-73a4 4 0 0 1-3.5-2z" className="fill-slate-600" />
-      {/* Folder bagian depan */}
+      <g className="sd-file sd-file-3">
+        <rect x="131" y="14" width="144" height="300" rx="14" className="fill-white dark:fill-slate-200" />
+        <rect x="142" y="25" width="122" height="122" rx="8" className="fill-amber-300" />
+        <circle cx="240" cy="49" r="11" className="fill-amber-100" />
+        <rect x="166" y="66" width="74" height="48" rx="5" className="fill-slate-900" />
+        <rect x="171" y="71" width="64" height="38" rx="2" className="fill-indigo-400" />
+        <path d="M155 117h96l-5 8a5 5 0 0 1-4.3 2.5h-77.4a5 5 0 0 1-4.3-2.5z" className="fill-slate-700" />
+      </g>
+
+      {/* Sisi depan folder — di HP perannya diganti lengkungan halaman */}
       <path
-        d="M10 140a16 16 0 0 1 16-16h308a16 16 0 0 1 16 17.3l-9 103A18 18 0 0 1 323 261H37a18 18 0 0 1-18-16.7z"
-        className="fill-indigo-300 dark:fill-indigo-500"
+        d={FOLDER_FRONT}
+        transform="translate(-44.8 -36.5) scale(10.2)"
+        className="hidden fill-indigo-200 dark:fill-indigo-400 lg:block"
       />
     </svg>
   );
 }
 
-// Logo + nama aplikasi
-export function BrandMark() {
+// Lengkungan pemisah brand dan form — mendatar di HP, tegak di laptop
+function WaveDivider() {
   return (
-    <div className="flex items-center gap-3">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-indigo-600 dark:bg-indigo-500 dark:text-white">
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        </svg>
-      </span>
-      <span className="text-xl font-bold tracking-tight text-white">Solit Drive</span>
+    <>
+      <svg
+        viewBox="0 0 400 72"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="absolute inset-x-0 -bottom-px h-[72px] w-full lg:hidden"
+      >
+        <path d="M0 22C70-10 140 8 200 30S330 58 400 14V72H0z" className="fill-cyan-400 dark:fill-cyan-600" />
+        <path d="M0 34C70 2 140 20 200 42S330 70 400 26V72H0z" className="fill-white dark:fill-slate-900" />
+      </svg>
+      <svg
+        viewBox="0 0 140 800"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="absolute -right-px -top-px hidden h-[calc(100%+2px)] w-36 lg:block"
+      >
+        <path
+          d="M84 0C10 170 20 290 66 410S120 660 40 800H140V0z"
+          className="fill-cyan-400 dark:fill-cyan-600"
+        />
+        <path d="M104 0C30 170 40 290 86 410S140 660 60 800H140V0z" className="fill-white dark:fill-slate-900" />
+      </svg>
+    </>
+  );
+}
+
+// Header di HP, panel kiri di laptop
+export function BrandPanel() {
+  return (
+    <div
+      className="relative h-[38svh] max-h-[340px] min-h-[224px] overflow-hidden px-6 lg:flex lg:h-auto lg:max-h-none lg:flex-col lg:justify-between lg:px-12 lg:pb-12 xl:px-16 xl:pb-14"
+      style={{ paddingTop: "calc(env(safe-area-inset-top) + 1.75rem)" }}
+    >
+      <div className="relative z-10">
+        <BrandMark />
+      </div>
+      <FolderArt className="absolute inset-x-0 -bottom-16 mx-auto h-[85%] lg:static lg:mx-0 lg:my-6 lg:h-[48vh] lg:max-h-[460px] lg:w-auto lg:self-start" />
+      <div className="hidden pr-32 lg:block">
+        <p className="max-w-md text-3xl font-bold leading-tight tracking-tight text-white xl:text-4xl">
+          Semua file kerja Solit ada di satu tempat
+        </p>
+        <p className="mt-3 max-w-sm text-base leading-relaxed text-indigo-100 dark:text-slate-300">
+          Simpan, cari, dan bagikan file ke tim pakai akun yang sama dengan Solit POS.
+        </p>
+      </div>
+      <WaveDivider />
     </div>
+  );
+}
+
+// Layar tunggu saat sesi dicek, warnanya sama dengan panel brand
+export function LoginSplash({ label }: { label: string }) {
+  return (
+    <main className="grid min-h-[100dvh] place-items-center bg-gradient-to-br from-indigo-600 to-violet-700 dark:from-indigo-950 dark:to-slate-950">
+      <span
+        role="status"
+        aria-label={label}
+        className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/25 border-t-white"
+      />
+    </main>
   );
 }
